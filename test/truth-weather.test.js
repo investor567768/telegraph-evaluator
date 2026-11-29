@@ -63,8 +63,8 @@ test('old dates use the archive', async () => {
 
 test('unknown place and missing values are errors, not guesses', async () => {
   cache.clear();
-  mockFetch([['geocoding-api', json({})]]);
-  await assert.rejects(answer({ location: 'Nowhereville', date: '2026-11-19' }, NOW), e => e.status === 404);
+  mockFetch([['geocoding-api', json({})], ['nominatim', json([])]]);
+  await assert.rejects(answer({ location: 'Nowhereville', date: '2026-11-19' }, NOW), e => e.status === 404 && /Lagos, Nigeria/.test(e.message) && !/Portugal/.test(e.message));
   mockFetch([['geocoding-api', json(GEO_LAGOS)], ['api.open-meteo.com', json({ daily: { temperature_2m_max: [null] } })]]);
   await assert.rejects(answer({ location: 'Lagos', date: '2026-11-18' }, NOW), e => e.status === 404);
 });
@@ -105,4 +105,17 @@ test('an ambiguous name is flagged with the other places, never picked silently'
   assert.match(a.place_match.other_places[0].location, /Texas/);
   const b = await answer({ location: 'Paris, France', date: '2026-11-19' }, NOW);
   assert.equal(b.place_match.ambiguous, false);
+});
+
+test('a place missing from Open-Meteo (Kiritimati) is found on OpenStreetMap and its UTC+14 day is judged locally', async () => {
+  cache.clear();
+  const OSM = [{ name: 'Kiritimati', display_name: 'Kiritimati, Line Islands, Kiribati', lat: '1.8721', lon: '-157.4278', address: { country: 'Kiribati', country_code: 'ki' } }];
+  const day = { timezone: 'Pacific/Kiritimati', daily: { time: ['2026-11-21'], temperature_2m_max: [31.2], temperature_2m_min: [25.9], precipitation_sum: [0], weather_code: [1] } };
+  mockFetch([['geocoding-api', json({})], ['nominatim', json(OSM)], ['forecast_days=1', json({ timezone: 'Pacific/Kiritimati' })], ['api.open-meteo.com/v1/forecast', json(day)]]);
+  // 12:00Z on 21 Nov is already 02:00 on 22 Nov in Kiritimati, so 21 Nov is finished there but not in UTC.
+  const a = await answer({ location: 'Kiritimati', date: '2026-11-21' }, new Date('2026-11-21T12:00:00Z'));
+  assert.equal(a.date, '2026-11-21');
+  assert.equal(a.temp_max_c, 31.2);
+  assert.match(a.location, /Kiribati/);
+  assert.match(a.place_match.lookup, /OpenStreetMap/);
 });
