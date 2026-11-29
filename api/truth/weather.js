@@ -10,6 +10,8 @@
 // Every answer says which place was matched, its coordinates and which data set was used.
 
 const GEO = q => `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en&format=json`;
+const NOMINATIM = q => `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=6&addressdetails=1&accept-language=en`;
+const TZ_OF = (lat, lon) => `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max&forecast_days=1&timezone=auto`;
 const DAILY = 'temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code';
 const RECENT = (lat, lon, d) => `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&start_date=${d}&end_date=${d}&daily=${DAILY}&timezone=auto`;
 const ARCHIVE = (lat, lon, d) => `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${d}&end_date=${d}&daily=${DAILY}&timezone=auto`;
@@ -84,16 +86,33 @@ async function resolvePlace(raw) {
   const [name, ...rest] = text.split(',').map(x => x.trim()).filter(Boolean);
   const hint = rest.join(' ').toLowerCase();
   const res = (await getJson(GEO(name), 'Open-Meteo place search')) || {};
-  let list = res.results || [];
-  if (hint) {
-    const narrowed = list.filter(p => [p.country, p.country_code, p.admin1, p.admin2].some(v => v && (hint.includes(String(v).toLowerCase()) || String(v).toLowerCase().includes(hint))));
-    if (narrowed.length) list = narrowed;
+  const narrow = list => {
+    if (!hint) return list;
+    const n = list.filter(p => [p.country, p.country_code, p.admin1, p.admin2].some(v => v && (hint.includes(String(v).toLowerCase()) || String(v).toLowerCase().includes(hint))));
+    return n.length ? n : list;
+  };
+  let list = narrow(res.results || []);
+  let lookup = null;
+  if (!list.length) {
+    // Open-Meteo's place search has gaps (for example Kiritimati). Fall back to OpenStreetMap, then ask
+    // Open-Meteo for the time zone at those coordinates so the local-date check still works.
+    const osm = (await getJson(NOMINATIM(text), 'OpenStreetMap place search')) || [];
+    list = narrow((Array.isArray(osm) ? osm : []).map(o => ({
+      name: String(o.name || o.display_name || '').split(',')[0].trim() || name,
+      latitude: +o.lat, longitude: +o.lon,
+      country: o.address && o.address.country, country_code: o.address && o.address.country_code && o.address.country_code.toUpperCase(),
+      admin1: o.address && (o.address.state || o.address.region) || null, admin2: null, timezone: null })));
+    if (list.length) {
+      lookup = 'OpenStreetMap Nominatim (not in the Open-Meteo place search)';
+      const z = await getJson(TZ_OF(list[0].latitude, list[0].longitude), 'Open-Meteo');
+      list[0].timezone = (z && z.timezone) || null;
+    }
   }
-  if (!list.length) throw new AnswerError(404, `Could not find a place called "${text}". Add the country, for example "${name}, Portugal".`);
+  if (!list.length) throw new AnswerError(404, `Could not find a place called "${text}". Add the country, for example "Lagos, Nigeria".`);
   // Different places that share the name (different country or region). Never pick one silently.
   const seen = new Set(), distinct = [];
   for (const p of list) { const k = `${p.country_code}|${p.admin1}`; if (!seen.has(k)) { seen.add(k); distinct.push(p); } }
-  return { place: list[0], ambiguous: distinct.length > 1,
+  return { place: list[0], lookup, ambiguous: distinct.length > 1,
     others: distinct.slice(1, 6).map(p => ({ location: placeLabel(p), latitude: p.latitude, longitude: p.longitude })) };
 }
 
@@ -101,12 +120,13 @@ async function answer(params, now = new Date()) {
   const { m } = checkFormat(params.date);
   const horizon = new Date(now.getTime() + 14 * 3600e3).toISOString().slice(0, 10); // the furthest-ahead clock on earth
   if (m[0] >= horizon) throw new AnswerError(400, `${m[0]} has not finished yet anywhere. This source answers what was observed on a past day.`);
-  const { place, ambiguous, others } = await resolvePlace(params.location || params.place || params.city);
+  const { place, lookup, ambiguous, others } = await resolvePlace(params.location || params.place || params.city);
   const { iso, ageDays } = parseDate(params.date, now, place.timezone);
   const place_match = ambiguous
     ? { ambiguous: true, used: placeLabel(place), other_places: others,
         note: 'More than one place has this name. The first match from the place search was used. Add the country or region to choose, for example "Paris, France".' }
     : { ambiguous: false };
+  if (lookup) place_match.lookup = lookup;
   const key = `${place.latitude},${place.longitude},${iso}`;
   if (cache.has(key)) return { ...cache.get(key), place_match };
 

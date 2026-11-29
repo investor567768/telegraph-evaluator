@@ -86,3 +86,11 @@ test('unknown CVE is 404, rejected CVE is 404, rate limit is 503', async () => {
   mockFetch([['nvd.nist.gov', json({}, 403)]]);
   await assert.rejects(answer({ cve_id: 'CVE-2099-9997' }), e => e.status === 503);
 });
+
+test('exists but not scored yet: still 404, but the body says the CVE exists and awaits a score', async () => {
+  cache.clear();
+  mockFetch([['nvd.nist.gov', json({ vulnerabilities: [{ cve: { id: 'CVE-2026-122093', vulnStatus: 'Received', metrics: {} } }] })], ['cveawg.mitre.org', json({}, 404)]]);
+  await assert.rejects(answer({ cve_id: 'CVE-2026-122093' }), e => e.status === 404 && e.extra.cve_exists === true && e.extra.state === 'awaiting_score' && e.extra.nvd_status === 'Received');
+  mockFetch([['nvd.nist.gov', json({ vulnerabilities: [] })], ['cveawg.mitre.org', json({}, 404)]]);
+  await assert.rejects(answer({ cve_id: 'CVE-2026-999999' }), e => e.status === 404 && e.extra.cve_exists === false && e.extra.state === 'not_found');
+});

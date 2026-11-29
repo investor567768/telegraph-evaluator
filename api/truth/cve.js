@@ -17,7 +17,7 @@ const UA = { 'user-agent': 'telegraph-provider/1.0 (+https://github.com/investor
 const TTL = 6 * 3600 * 1000;
 const cache = new Map();
 
-class AnswerError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class AnswerError extends Error { constructor(status, msg, extra) { super(msg); this.status = status; this.extra = extra || null; } }
 
 function normaliseId(raw) {
   const m = String(raw || '').toUpperCase().replace(/[‐-―]/g, '-').match(/CVE[-_\s]?(\d{4})[-_\s]?(\d{4,7})/);
@@ -75,7 +75,7 @@ async function answer(params) {
 
   if (!pick && !rejected) {
     const rec = await getJson(CVEORG(id), 'CVE.org');
-    if (!v && !rec) throw new AnswerError(404, `${id} was not found in the National Vulnerability Database or at CVE.org.`);
+    if (!v && !rec) throw new AnswerError(404, `${id} was not found in the National Vulnerability Database or at CVE.org.`, { cve_exists: false, state: 'not_found' });
     if (rec) {
       if (rec.cveMetadata && rec.cveMetadata.state === 'REJECTED') rejected = true;
       pick = pickCveOrg(rec);
@@ -85,8 +85,8 @@ async function answer(params) {
       if (!references.length) references = (cna.references || []).map(r => r.url).slice(0, 10);
     }
   }
-  if (rejected) throw new AnswerError(404, `${id} has been rejected (withdrawn) by the CVE program, so it has no score.`);
-  if (!pick) throw new AnswerError(404, `${id} exists but has not been given a CVSS score by NIST or by the organisation that reported it yet.`);
+  if (rejected) throw new AnswerError(404, `${id} has been rejected (withdrawn) by the CVE program, so it has no score.`, { cve_exists: true, state: 'rejected' });
+  if (!pick) throw new AnswerError(404, `${id} exists but has not been given a CVSS score by NIST or by the organisation that reported it yet.`, { cve_exists: true, state: 'awaiting_score', nvd_status: (v && v.vulnStatus) || null });
 
   const value = {
     cve_id: id,
@@ -116,7 +116,7 @@ export default async function handler(req, res) {
     res.end(JSON.stringify(out));
   } catch (e) {
     res.statusCode = e instanceof AnswerError ? e.status : 500;
-    res.end(JSON.stringify({ error: e.message, checked_at: new Date().toISOString() }));
+    res.end(JSON.stringify({ error: e.message, ...(e.extra || {}), checked_at: new Date().toISOString() }));
   }
 }
 
