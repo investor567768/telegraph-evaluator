@@ -10,7 +10,7 @@ Live site: **https://telegraph-evaluator.vercel.app** (try every source there). 
 | **Independently checked** | Tested by other builders: Fexx (OathCast), Chrome (PREFLIGHT) and antikunpiece (Praman Desk); bugs found by Fexx and antikunpiece were fixed the same day ([testers](TESTERS.md)) |
 | **Technical quality** | Every answer says where it came from; unknown or unfinished cases return an error, never a guess; tests in `test/` (`npm test`) |
 
-Public posts on X: [first post](https://x.com/kingChrys494/status/2122669988876104176), [3-minute demo video](https://x.com/kingChrys494/status/2123346766846206144) and the [21 Nov update with the live checkers](https://x.com/kingChrys494/status/2124070054975189012).
+Public posts on X: [first post](https://x.com/kingChrys494/status/2122669988876104176) (17 Nov 2026), [3-minute demo video](https://x.com/kingChrys494/status/2123346766846206144) (19 Nov 2026) and the [21 Nov update with the live checkers](https://x.com/kingChrys494/status/2124070054975189012).
 
 ---
 
@@ -18,7 +18,7 @@ Public posts on X: [first post](https://x.com/kingChrys494/status/21226699888761
 
 **Track:** Evaluators · **Event:** Telegraph Hackathon Season II · **Network:** Telegraph testnet (nothing here is a mainnet or production claim)
 
-**Judges: start with the five-minute guide → [JUDGES.md](JUDGES.md)** · **3-minute demo video:** [on X](https://x.com/kingChrys494/status/2123346766846206144) · [file in this repo](demo.mp4)
+**Judges: start with the five-minute guide → [JUDGES.md](JUDGES.md)** · **3-minute demo video:** [on X](https://x.com/kingChrys494/status/2123346766846206144) (19 Nov 2026) · [file in this repo](demo.mp4)
 
 Free, no-key public truth sources that give Telegraph a trusted reference answer for mission-critical Intents, so the network can tell a Provider that answers correctly from one that does not. Each source comes with an independent baseline check and tested failure cases.
 
@@ -85,7 +85,7 @@ Open the [seller-check page](https://investor567768.github.io/telegraph-evaluato
 | 19 Nov 2026 | [X](https://x.com/kingChrys494/status/2123346766846206144), [Discord #showcase](https://discord.com/channels/1438396125609463881/1572225959656947774/1572907047811420281) | 3-minute demo video |
 | 28 Nov 2026 | [X](https://x.com/kingChrys494/status/2126620061179769134), [Discord #showcase](https://discord.com/channels/1438396125609463881/1572225959656947774/1576180529160786060) | Update with a 30-second clip: truth sources grew from 9 to 13 Intents (all 15 of 15 missions), live FAA airport status, Finnish port arrivals and datacenter telemetry pairs added, how-it-works section and a menu for phones. The Discord post invites independent testing |
 | 28 Nov 2026 | [Issue #3 here](https://github.com/investor567768/telegraph-evaluator/issues/3), [Praman Desk issue #2](https://github.com/VishAlgoDev/praman-desk/issues/2) | Independent test by antikunpiece: three findings (UTC date cutoff, ambiguous city names, unverifiable claims paid), all fixed the same day. Reciprocal test of his Provider filed as four findings |
-| 29 Nov 2026 | [Discord #hackathon](https://discord.com/channels/1438396125609463881/1498654113376899112/1576334534461358141), commit [39435c2](https://github.com/investor567768/telegraph-evaluator/commit/39435c2) | Repeat test by Chrome: 9 cases held up; two small findings fixed the same day (Kiritimati place fallback, clearer hint) plus a clearer CVE error body |
+| 28 Nov 2026 (post), 29 Nov 2026 (fixes) | [Discord #hackathon](https://discord.com/channels/1438396125609463881/1498654113376899112/1576334534461358141), commit [39435c2](https://github.com/investor567768/telegraph-evaluator/commit/39435c2) | Repeat test by Chrome: 9 cases held up; two small findings fixed the same day (Kiritimati place fallback, clearer hint) plus a clearer CVE error body |
 
 Tutorial: [How to add a truth source to Telegraph in 15 minutes](TUTORIAL.md).
 
