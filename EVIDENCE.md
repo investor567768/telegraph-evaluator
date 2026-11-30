@@ -61,7 +61,7 @@ Limits: one pool per chain, one seller (routing chose the same Miner every time)
 ## Live test across five chains (16 Nov 2026)
 Same method on one large pool per chain: ask with the intent chosen, then read both truth sources with [seller-check.html](https://investor567768.github.io/telegraph-evaluator/seller-check.html) within about two minutes. Raw rows: [live-seller-test-2026-11-16.tsv](live-seller-test-2026-11-16.tsv). Every request was routed to PREFLIGHT Infrastructure Signals.
 
-> **Correction (18 Nov 2026):** PREFLIGHT's developer reports that the Polygon blank and the averaged readings below came from Telegraph's routing layer, not his miner: all seven of his miner's direct answers for that pool on 16 Nov had the number. So these are outcomes of the Telegraph answer a buyer receives, not faults of this Provider. Source: [his message](https://discord.com/channels/1438396125609463881/1498654113376899112/1572564331273396247); see also [TESTERS.md](TESTERS.md).
+> **Correction (18 Nov 2026):** PREFLIGHT's developer reports that the Polygon blank and the averaged readings below came from Telegraph's routing layer, not his miner: all seven of his miner's direct answers for that pool on 16 Nov had the number. So these are outcomes of the Telegraph answer a buyer receives, not faults of this Provider. Source: [his message](https://discord.com/channels/1438396125609463881/1498654113376899112/1572564331273396247) (18 Nov 2026); see also [TESTERS.md](TESTERS.md).
 
 | Chain | Seller answer (USD) | DexScreener | GeckoTerminal | vs DexScreener | vs GeckoTerminal | Screenshots |
 |---|---|---|---|---|---|---|
