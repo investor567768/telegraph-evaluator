@@ -115,7 +115,7 @@ How it decides, in order: any claim the register contradicts rejects the job as 
 Honest limits: this checks the fields a public register holds. It does not judge a report's analysis or opinions. It runs as a sandbox evaluator with ACP's complete/reject logic; it is not registered as an evaluator address on Virtuals. Tests: [test/delivery-check.test.js](test/delivery-check.test.js).
 
 ## Honest limits
-- All 9 rows are Eligible. Anjoman paid an "Evaluator · material" reward for epoch 13 ($0.0054 test USDC, [screenshot](anjoman-evaluator-reward.png)), which shows the material is in use; how much it moved any ranking is not shown by Anjoman.
+- All of our truth sources are Eligible on Anjoman. Anjoman paid an "Evaluator · material" reward for epoch 13 ($0.0054 test USDC, [screenshot](anjoman-evaluator-reward.png)), which shows the material is in use; how much it moved any ranking is not shown by Anjoman.
 - "Eligible" means Anjoman accepted a source as well-formed and reachable. It does not measure accuracy; the evidence pages do.
 - Liquidity sources return total pool liquidity in USD, not depth at a trade size: the Intent takes no trade-size input. The organizers confirmed total liquidity is welcome.
 - FX sources are daily rates, not tick-by-tick.
@@ -123,6 +123,7 @@ Honest limits: this checks the fields a public register holds. It does not judge
 - Company registry: short names ("Siemens") can match a related fund or subsidiary; companies with legal names in another script return that script, so compare `registration_id` for them; `incorporated` is GLEIF's creation date in the current legal form, not always the founding date ([EVIDENCE-corp.md](EVIDENCE-corp.md)).
 - A Provider whose answer comes from the same site as a truth source will match it exactly (seen with PREFLIGHT and GeckoTerminal), which is why every Intent here has two independent sources.
 - Baselines are one run each; the live tests cover one Provider, because routing sent every request to the same one.
+- Preference pairs: "Eligible" means Anjoman accepted the pair as well-formed and not a near duplicate. 9 of the first 12 delivery-quality pairs were rejected for that reason and replaced with a varied set. Anjoman does not show how much any pair moved a ranking, so we claim acceptance only, not impact.
 
 ## Live truth-source checkers (added 21 to 25 Nov 2026)
 
@@ -133,7 +134,7 @@ Four truth sources run as small public endpoints on this repo's site, **[telegra
 | CVE severity score | `CVE_LOOKUP_CVSS`, `VULNERABILITY_TRIAGE_GENERAL` | NIST National Vulnerability Database (NIST's own score first), CVE.org as fallback | [api/truth/cve.js](api/truth/cve.js) |
 | Observed weather on a past day | `WEATHER_FORECAST_VERIFY_GENERAL` | Open-Meteo, with its own place search; any day back to 1940 | [api/truth/weather.js](api/truth/weather.js) |
 | Disruption at a US airport right now | `TRAVEL_DISRUPTION_GENERAL` | FAA National Airspace System status feed (nasstatus.faa.gov). Scope: US airports, airport-level disruption, not individual flight numbers | [api/truth/travel.js](api/truth/travel.js) |
-| Who is behind a company domain (added 25 Nov, admitted on Anjoman) | `B2B_IDENTITY_ENRICHMENT_GENERAL` | DNS (does the domain exist; reserved `.example`-type domains are never a business), Wikidata (the company whose official website is this domain: HQ, employees with their date, industry, current CEO, LEI), then GLEIF with that LEI (legal name, registration number and authority, addresses). Scope: companies on Wikidata with this website; tax ID is always `not_verifiable`; employee figures that disagree for the same year come back as a range | [api/truth/b2b.js](api/truth/b2b.js) |
+| Who is behind a company domain (added 25 Nov, Eligible on Anjoman) | `B2B_IDENTITY_ENRICHMENT_GENERAL` | DNS (does the domain exist; reserved `.example`-type domains are never a business), Wikidata (the company whose official website is this domain: HQ, employees with their date, industry, current CEO, LEI), then GLEIF with that LEI (legal name, registration number and authority, addresses). Scope: companies on Wikidata with this website; tax ID is always `not_verifiable`; employee figures that disagree for the same year come back as a range | [api/truth/b2b.js](api/truth/b2b.js) |
 
 Every answer says where it came from (which organisation scored the CVE, or which place, coordinates and data set were used). Unknown, unscored or unfinished cases return an error rather than a guess. Tests: `npm test`.
 
