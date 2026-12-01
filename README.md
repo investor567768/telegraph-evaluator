@@ -53,6 +53,16 @@ A ranking is only as good as its reference answer. Without one, the network cann
 - **Independent tester: antikunpiece (Praman Desk).** Tested the live weather and delivery-check endpoints on 28 Nov and filed three reproducible findings ([issue #3](https://github.com/investor567768/telegraph-evaluator/issues/3)): a UTC date cutoff, silent choice between cities with the same name, and a report with an unverifiable claim being accepted and paid. All fixed the same day. We tested his Provider in return and filed four findings on his repository ([issue #2](https://github.com/VishAlgoDev/praman-desk/issues/2)).
 - **Apps on the missions above** that buy liquidity, macro, FX or company answers and need the best-ranked Provider to actually be right.
 
+## Use cases this material supports
+
+Matched to the organisers' additional commercial use cases (30 Nov). These are fits with the wording of each use case, not claims that a full product exists. Only material already in this repo is listed.
+
+| Use case | Part this material supports | Where |
+|---|---|---|
+| #33 Enterprise security operations intelligence | The vulnerability-intelligence part: CVE severity from NIST NVD, and 13 vulnerability-triage preference pairs. It does not use Hunyuan or investigate incidents. | [api/truth/cve.js](api/truth/cve.js), [pairs/](pairs/) |
+| #53 Independently evaluated agentic commerce | The evaluation half: a delivery check that accepts, rejects or holds a report against the GLEIF register. There is no on-chain funding or settlement, and no ERC-8183. | [api/delivery-check.js](api/delivery-check.js), [test/delivery-check.test.js](test/delivery-check.test.js) |
+| #58 Global trade profitability and market access | The identity and exchange-rate part: FX truth sources for EUR, CAD and SEK, the company registry (GLEIF) and B2B identity checks. Shipping evidence is limited to Finnish port calls. There is no tariff or duty data. | [api/truth/b2b.js](api/truth/b2b.js) and the sources under Live truth-source checkers |
+
 ## Evidence
 | File | What it is |
 |---|---|
@@ -110,7 +120,7 @@ One order (due diligence on Siemens Aktiengesellschaft: legal name, LEI, registr
 
 Check your own: `POST /api/delivery-check` with `{"task": {"company": "...", "required": ["legal_name","lei",...]}, "result": "Legal name: ...\nLEI: ..."}` (the report can be JSON or "Field: value" lines).
 
-How it decides, in order: any claim the register contradicts rejects the job as incorrect; otherwise any missing required field rejects it as incomplete; otherwise it accepts. The company is identified from the **order**, never from the report, so a wrong report cannot choose what it is checked against. If the order is ambiguous (for example just "Siemens", which matches 130 entities) it gives no verdict rather than guessing. Claims the register cannot confirm (revenue, CEO, employees, tax ID) are listed as *not checked*, never counted as right or wrong.
+How it decides, in order: any claim the register contradicts rejects the job as incorrect; otherwise any missing required field rejects it as incomplete; otherwise it accepts. The company is identified from the **order**, never from the report, so a wrong report cannot choose what it is checked against. If the order is ambiguous (for example just "Siemens", which matches 130 entities) it gives no verdict rather than guessing. Claims the register cannot confirm (revenue, CEO, employees, tax ID) are listed as *not checked*, never counted as right or wrong. If a report states a fact the register cannot confirm, the job is held (`hold_unchecked`, ACP action "hold") instead of being paid.
 
 Honest limits: this checks the fields a public register holds. It does not judge a report's analysis or opinions. It runs as a sandbox evaluator with ACP's complete/reject logic; it is not registered as an evaluator address on Virtuals. Tests: [test/delivery-check.test.js](test/delivery-check.test.js).
 

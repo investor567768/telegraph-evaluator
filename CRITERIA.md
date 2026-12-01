@@ -1,7 +1,7 @@
 # Telegraph Hackathon Season II: judging criteria
 
 Source: https://anjoman.ai/dashboard/hackathon/season-2/rules (read 15 Nov 2026; re-check before submitting, the organizers update it).
-Deadline: 1 Dec 2026, 23:59 UTC (2 Dec, 00:59 Lagos).
+Deadline: 3 Dec 2026, 23:59 UTC, as extended by the organisers' Discord announcement. The rules page linked below still shows 1 Dec 2026, 23:59 UTC.
 
 ## To win
 - At least 70/100, AND at least 24/35 on technical quality, AND a working Telegraph purchase.
