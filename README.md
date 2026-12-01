@@ -127,18 +127,7 @@ How it decides, in order: any claim the register contradicts rejects the job as 
 
 Honest limits: this checks the fields a public register holds. It does not judge a report's analysis or opinions. It runs as a sandbox evaluator with ACP's complete/reject logic; it is not registered as an evaluator address on Virtuals. Tests: [test/delivery-check.test.js](test/delivery-check.test.js).
 
-## Honest limits
-- All of our truth sources are Eligible on Anjoman. Anjoman paid an "Evaluator · material" reward for epoch 13 ($0.0054 test USDC, [screenshot](anjoman-evaluator-reward.png)), which shows the material is in use; how much it moved any ranking is not shown by Anjoman.
-- "Eligible" means Anjoman accepted a source as well-formed and reachable. It does not measure accuracy; the evidence pages do.
-- Liquidity sources return total pool liquidity in USD, not depth at a trade size: the Intent takes no trade-size input. The organizers confirmed total liquidity is welcome.
-- FX sources are daily rates, not tick-by-tick.
-- The request form currently offers one macro indicator, unemployment rate. The IMF source covers annual inflation, unemployment and real GDP growth for a named year; recent years are IMF projections. The IMF uses fiscal years for some countries (India April to March), the World Bank calendar years.
-- Company registry: short names ("Siemens") can match a related fund or subsidiary; companies with legal names in another script return that script, so compare `registration_id` for them; `incorporated` is GLEIF's creation date in the current legal form, not always the founding date ([EVIDENCE-corp.md](EVIDENCE-corp.md)).
-- A Provider whose answer comes from the same site as a truth source will match it exactly (seen with PREFLIGHT and GeckoTerminal), which is why every Intent here has two independent sources.
-- Baselines are one run each; the live tests cover one Provider, because routing sent every request to the same one.
-- Preference pairs: "Eligible" means Anjoman accepted the pair as well-formed and not a near duplicate. 9 of the first 12 delivery-quality pairs were rejected for that reason and replaced with a varied set. Anjoman does not show how much any pair moved a ranking, so we claim acceptance only, not impact.
-
-## Live truth-source checkers (added 21 to 25 Nov 2026)
+## Live truth-source checkers (added 21 Nov to 1 Dec 2026)
 
 These truth sources run as small public endpoints on this repo's site, **[telegraph-evaluator.vercel.app](https://telegraph-evaluator.vercel.app)**, where anyone can try them:
 
@@ -154,3 +143,13 @@ Every answer says where it came from (which organisation scored the CVE, or whic
 
 Note: the first CVE version briefly ran from the miner's site (telegraph-provider) on 20 Nov. It was moved here on 21 Nov so each track's code lives in its own repo.
 
+## Honest limits
+- All of our truth sources are Eligible on Anjoman. Anjoman paid an "Evaluator · material" reward for epoch 13 ($0.0054 test USDC, [screenshot](anjoman-evaluator-reward.png)), which shows the material is in use; how much it moved any ranking is not shown by Anjoman.
+- "Eligible" means Anjoman accepted a source as well-formed and reachable. It does not measure accuracy; the evidence pages do.
+- Liquidity sources return total pool liquidity in USD, not depth at a trade size: the Intent takes no trade-size input. The organizers confirmed total liquidity is welcome.
+- FX sources are daily rates, not tick-by-tick.
+- The request form currently offers one macro indicator, unemployment rate. The IMF source covers annual inflation, unemployment and real GDP growth for a named year; recent years are IMF projections. The IMF uses fiscal years for some countries (India April to March), the World Bank calendar years.
+- Company registry: short names ("Siemens") can match a related fund or subsidiary; companies with legal names in another script return that script, so compare `registration_id` for them; `incorporated` is GLEIF's creation date in the current legal form, not always the founding date ([EVIDENCE-corp.md](EVIDENCE-corp.md)).
+- A Provider whose answer comes from the same site as a truth source will match it exactly (seen with PREFLIGHT and GeckoTerminal), which is why every Intent here has two independent sources.
+- Baselines are one run each; the live tests cover one Provider, because routing sent every request to the same one.
+- Preference pairs: "Eligible" means Anjoman accepted the pair as well-formed and not a near duplicate. 9 of the first 12 delivery-quality pairs were rejected for that reason and replaced with a varied set. Anjoman does not show how much any pair moved a ranking, so we claim acceptance only, not impact.
