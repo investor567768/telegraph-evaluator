@@ -1,0 +1,38 @@
+version: '1'
+kind: miner
+id: 0
+slug: truth-chainlink-proof-of-reserve-evaluator
+name: Attested reserves from Chainlink Proof of Reserve feeds (two public RPC nodes)
+description: Public, no-key https endpoint that returns the attested reserve behind a tokenized asset, as published on Ethereum by a Chainlink Proof of Reserve feed. The latest block minus 2 is pinned. Before reading, the feed's on-chain decimals and description must match the expected feed. latestRoundData is then read at that block from two different public RPC providers; round, value and update time must be identical, otherwise there is no answer. An attestation older than the feed's heartbeat plus one hour is refused as stale. attested_reserve is in micro-units of the underlying asset (1 whole unit = 1,000,000). Covered feeds, from Chainlink's public directory - TUSD Reserves (USD, auditor MooreHK), FBTC Proof of Reserves (BTC, auditor BlockSec), USDW Reserves (USD, auditor Banco Agricola El Salvador). Any other asset returns an error, never a guess. Every answer includes the block, the feed address and description, the round, the update time and the two nodes used. Source code and tests are at github.com/investor567768/telegraph-evaluator (api/truth/reserve.js).
+base_url: https://telegraph-evaluator.vercel.app
+auth:
+  type: none
+endpoints:
+- path: /proof-of-reserve
+  external_path: /api/truth/reserve
+  method: GET
+  description: One tokenized asset in, its attested reserve out. Fields asset, attested_reserve (micro-units), attested_reserve_whole, unit, reserve_asset, block, source, feed, feed_description, round_id, updated_at, age_seconds, heartbeat_seconds, nodes_agreed, method, checked_at.
+  intents:
+  - ASSET_RESERVE_ATTESTATION_GENERAL
+  params:
+    query:
+      required:
+      - name: asset
+        type: string
+        intents: ['*']
+        description: The tokenized asset as its symbol (TUSD, FBTC or USDW) or its token or feed contract address.
+intent_mapping:
+  ASSET_RESERVE_ATTESTATION_GENERAL:
+    endpoint: /proof-of-reserve
+    input:
+      asset:
+        from: asset
+        how: "The tokenized asset, as its symbol or contract address, for example TUSD."
+    output:
+      attested_reserve: { path: attested_reserve }
+      asset: { path: asset }
+      block: { path: block }
+      source: { path: source }
+semantics:
+  supported_intents:
+  - ASSET_RESERVE_ATTESTATION_GENERAL
