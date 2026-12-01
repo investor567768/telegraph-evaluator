@@ -64,6 +64,7 @@ Matched to the organisers' additional commercial use cases (30 Nov). These are f
 | #58 Global trade profitability and market access | The identity and exchange-rate part: FX truth sources for EUR, CAD and SEK, the company registry (GLEIF) and B2B identity checks. Shipping evidence is limited to Finnish port calls. There is no tariff or duty data. | [api/truth/b2b.js](api/truth/b2b.js) and the sources under Live truth-source checkers |
 | #51 Stablecoin treasury intelligence | The liquidity part: USDC pool liquidity in USD on Ethereum and four other chains, read from DexScreener and GeckoTerminal at the same moment. Total pool liquidity only, not depth at a trade size. No reserve or redemption data. | [seller-check page](https://telegraph-evaluator.vercel.app/seller-check.html), [EVIDENCE.md](EVIDENCE.md) |
 | #54 Cross-chain commercial settlement intelligence | The liquidity part: pool liquidity on Ethereum and its layer-2 Arbitrum and Base, plus BSC and Polygon, from the same two sources. No bridge, finality or settlement-cost data. | [seller-check page](https://telegraph-evaluator.vercel.app/seller-check.html), [EVIDENCE.md](EVIDENCE.md) |
+| #51 Stablecoin treasury intelligence (yield) | The yield part: the supply APY a treasury earns on a stablecoin such as USDC in Aave v3, read from the Aave v3 contract at a pinned block by two public RPC nodes that must agree. Aave v3 lending only. | [api/truth/yield.js](api/truth/yield.js), [aave-yield-truth-source.yaml](aave-yield-truth-source.yaml) |
 
 ## Evidence
 | File | What it is |
@@ -139,7 +140,7 @@ Honest limits: this checks the fields a public register holds. It does not judge
 
 ## Live truth-source checkers (added 21 to 25 Nov 2026)
 
-Four truth sources run as small public endpoints on this repo's site, **[telegraph-evaluator.vercel.app](https://telegraph-evaluator.vercel.app)**, where anyone can try them:
+These truth sources run as small public endpoints on this repo's site, **[telegraph-evaluator.vercel.app](https://telegraph-evaluator.vercel.app)**, where anyone can try them:
 
 | Checker | Intents | Reference | Code |
 |---|---|---|---|
@@ -147,6 +148,7 @@ Four truth sources run as small public endpoints on this repo's site, **[telegra
 | Observed weather on a past day | `WEATHER_FORECAST_VERIFY_GENERAL` | Open-Meteo, with its own place search; any day back to 1940 | [api/truth/weather.js](api/truth/weather.js) |
 | Disruption at a US airport right now | `TRAVEL_DISRUPTION_GENERAL` | FAA National Airspace System status feed (nasstatus.faa.gov). Scope: US airports, airport-level disruption, not individual flight numbers | [api/truth/travel.js](api/truth/travel.js) |
 | Who is behind a company domain (added 25 Nov, Eligible on Anjoman) | `B2B_IDENTITY_ENRICHMENT_GENERAL` | DNS (does the domain exist; reserved `.example`-type domains are never a business), Wikidata (the company whose official website is this domain: HQ, employees with their date, industry, current CEO, LEI), then GLEIF with that LEI (legal name, registration number and authority, addresses). Scope: companies on Wikidata with this website; tax ID is always `not_verifiable`; employee figures that disagree for the same year come back as a range | [api/truth/b2b.js](api/truth/b2b.js) |
+| Aave v3 supply rate (added 1 Dec, Admitted on Anjoman) | `CRYPTO_YIELD_RATE_GENERAL` | The Aave v3 Pool contract itself (currentLiquidityRate), read at one pinned block from two different public RPC nodes that must agree; supply APY in basis points. Scope: Aave v3 on Ethereum, Arbitrum, Base, Optimism, Polygon and Avalanche; any other project gets an error | [api/truth/yield.js](api/truth/yield.js) |
 
 Every answer says where it came from (which organisation scored the CVE, or which place, coordinates and data set were used). Unknown, unscored or unfinished cases return an error rather than a guess. Tests: `npm test`.
 
