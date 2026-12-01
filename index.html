@@ -103,6 +103,7 @@
   form { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 10px; }
   input { flex:1 1 140px; min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--line-2); border-radius:12px; padding:12px 13px; font:400 1rem 'Geist',sans-serif; }
   input::placeholder { color:var(--muted); }
+  form select { flex:1 1 120px; min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--line-2); border-radius:12px; padding:12px 13px; font:400 1rem 'Geist',sans-serif; }
   .go { background:var(--accent); color:var(--accent-ink); border:0; border-radius:12px; padding:12px 18px; font:600 1rem 'Geist',sans-serif; cursor:pointer; flex:1 1 100%; }
   @media (min-width:900px){ .go { flex:none; } }
   .go:hover { filter:brightness(1.08); }
@@ -286,6 +287,46 @@
         <div class="ex"><button type="button" class="chip" data-for="tr" data-v="SFO">SFO</button><button type="button" class="chip" data-for="tr" data-v="JFK-ATL">JFK-ATL</button><button type="button" class="chip" data-for="tr" data-v="DL404 at ATL">DL404 at ATL</button></div>
         <div class="out" id="tr-out"><span class="muted">Try an airport (SFO), a route (JFK-ATL) or a flight with its airport (DL404 at ATL).</span></div>
       </section>
+
+      <section class="card chk">
+        <h3>Lending rate on Aave v3</h3>
+        <p class="proves">Shows: a miner's lending rate can be checked against the protocol's own contract.</p>
+        <p>The supply APY of an Aave v3 pool, read from the Aave v3 contract at one block by two public nodes that must agree. Aave v3 only.</p>
+        <div class="chips-i"><span class="tag">CRYPTO_YIELD_RATE_GENERAL</span></div>
+        <form id="yl-form">
+          <input id="yl-sym" value="USDC" aria-label="Token symbol" autocomplete="off">
+          <select id="yl-chain" aria-label="Chain"><option>Ethereum</option><option>Arbitrum</option><option>Base</option><option>Optimism</option><option>Polygon</option><option>Avalanche</option></select>
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="yl" data-v="USDC|Ethereum">USDC on Ethereum</button><button type="button" class="chip" data-for="yl" data-v="WETH|Arbitrum">WETH on Arbitrum</button><button type="button" class="chip" data-for="yl" data-v="USDC|Base">USDC on Base</button></div>
+        <div class="out" id="yl-out"><span class="muted">Try USDC on Ethereum, or any token Aave v3 lists on these chains.</span></div>
+      </section>
+
+      <section class="card chk">
+        <h3>Attested reserves</h3>
+        <p class="proves">Shows: a claim about what backs a token can be checked against its on-chain attestation.</p>
+        <p>The reserve an auditor publishes through a Chainlink Proof of Reserve feed, read at one block by two public nodes that must agree. Old attestations are refused.</p>
+        <div class="chips-i"><span class="tag">ASSET_RESERVE_ATTESTATION_GENERAL</span></div>
+        <form id="rs-form">
+          <input id="rs-asset" value="TUSD" aria-label="Asset" autocomplete="off">
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="rs" data-v="TUSD">TUSD</button><button type="button" class="chip" data-for="rs" data-v="FBTC">FBTC</button><button type="button" class="chip" data-for="rs" data-v="USDW">USDW</button></div>
+        <div class="out" id="rs-out"><span class="muted">Try TUSD, FBTC or USDW. Other assets get an error, never a guess.</span></div>
+      </section>
+
+      <section class="card chk">
+        <h3>Who is behind a company website</h3>
+        <p class="proves">Shows: a claim about a company can be checked field by field, each with its source.</p>
+        <p>Legal name, LEI, registration, headquarters and CEO for a company website, from DNS, Wikidata and GLEIF. Anything not in a public source is listed as not verifiable.</p>
+        <div class="chips-i"><span class="tag">B2B_IDENTITY_ENRICHMENT_GENERAL</span></div>
+        <form id="bz-form">
+          <input id="bz-domain" value="siemens.com" aria-label="Company website" autocomplete="off">
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="bz" data-v="siemens.com">siemens.com</button><button type="button" class="chip" data-for="bz" data-v="sap.com">sap.com</button><button type="button" class="chip" data-for="bz" data-v="acme.example">acme.example</button></div>
+        <div class="out" id="bz-out"><span class="muted">Try siemens.com, or acme.example to see a refusal.</span></div>
+      </section>
     </div>
   </div>
 </section>
@@ -336,9 +377,9 @@
       <article class="s"><h3>CVE severity scores</h3><p class="ref">NIST National Vulnerability Database, with CVE.org as fallback.</p><div class="intents"><span class="tag">CVE_LOOKUP_CVSS</span><span class="tag">VULNERABILITY_TRIAGE_GENERAL</span></div><a class="try" href="#cve-form">Try it above <i>&darr;</i></a></article>
       <article class="s"><h3>Observed weather on a past day</h3><p class="ref">Open-Meteo, the reference Telegraph names for this Intent.</p><div class="intents"><span class="tag">WEATHER_FORECAST_VERIFY_GENERAL</span></div><a class="try" href="#wx-form">Try it above <i>&darr;</i></a></article>
       <article class="s"><h3>US airport disruption now</h3><p class="ref">FAA National Airspace System status.</p><div class="intents"><span class="tag">TRAVEL_DISRUPTION_GENERAL</span></div><a class="try" href="#tr-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>Who is behind a company domain</h3><p class="ref">DNS, Wikidata and GLEIF. Every field names its source; tax ID is never guessed.</p><div class="intents"><span class="tag">B2B_IDENTITY_ENRICHMENT_GENERAL</span></div><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/b2b?domain=siemens.com" target="_blank" rel="noopener">Siemens answer <i>&#8599;</i></a></article>
-      <article class="s"><h3>Aave v3 supply rate</h3><p class="ref">Read from the Aave v3 Pool contract at one pinned block by two public RPC nodes that must agree. In basis points; Aave v3 only, never guessed.</p><div class="intents"><span class="tag">CRYPTO_YIELD_RATE_GENERAL</span></div><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/yield?project=aave-v3&amp;symbol=USDC&amp;chain=Ethereum" target="_blank" rel="noopener">USDC on Ethereum <i>&#8599;</i></a></article>
-      <article class="s"><h3>Attested reserves</h3><p class="ref">Chainlink Proof of Reserve feeds on Ethereum, read at one pinned block by two public RPC nodes that must agree. Stale attestations refused. TUSD, FBTC and USDW only.</p><div class="intents"><span class="tag">ASSET_RESERVE_ATTESTATION_GENERAL</span></div><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/reserve?asset=TUSD" target="_blank" rel="noopener">TUSD reserves <i>&#8599;</i></a></article>
+      <article class="s"><h3>Who is behind a company domain</h3><p class="ref">DNS, Wikidata and GLEIF. Every field names its source; tax ID is never guessed.</p><div class="intents"><span class="tag">B2B_IDENTITY_ENRICHMENT_GENERAL</span></div><a class="try" href="#bz-form">Try it above <i>&darr;</i></a></article>
+      <article class="s"><h3>Aave v3 supply rate</h3><p class="ref">Read from the Aave v3 Pool contract at one pinned block by two public RPC nodes that must agree. In basis points; Aave v3 only, never guessed.</p><div class="intents"><span class="tag">CRYPTO_YIELD_RATE_GENERAL</span></div><a class="try" href="#yl-form">Try it above <i>&darr;</i></a></article>
+      <article class="s"><h3>Attested reserves</h3><p class="ref">Chainlink Proof of Reserve feeds on Ethereum, read at one pinned block by two public RPC nodes that must agree. Stale attestations refused. TUSD, FBTC and USDW only.</p><div class="intents"><span class="tag">ASSET_RESERVE_ATTESTATION_GENERAL</span></div><a class="try" href="#rs-form">Try it above <i>&darr;</i></a></article>
       <article class="s"><h3>Company registry details</h3><p class="ref">GLEIF, the global Legal Entity Identifier register.</p><div class="intents"><span class="tag">CORPORATE_REGISTRY_LOOKUP_GENERAL</span></div><a class="try" href="https://api.gleif.org/api/v1/lei-records/W38RGI023J3WT1HWRP32" target="_blank" rel="noopener">Siemens AG record <i>&#8599;</i></a></article>
       <article class="s"><h3>Exchange rates</h3><p class="ref">European Central Bank reference rates.</p><div class="intents"><span class="tag">FX_NOW_EUR</span><span class="tag">FX_NOW_CAD</span><span class="tag">FX_NOW_SEK</span></div><a class="try" href="https://api.frankfurter.dev/v1/latest?from=EUR&amp;to=USD" target="_blank" rel="noopener">EUR to USD now <i>&#8599;</i></a></article>
       <article class="s"><h3>Macro indicators (GDP growth and similar)</h3><p class="ref">IMF and World Bank.</p><div class="intents"><span class="tag">MACRO_ECONOMIC_INDICATOR</span></div><a class="try" href="https://api.worldbank.org/v2/country/NG/indicator/SL.UEM.TOTL.ZS?format=json&amp;mrv=3" target="_blank" rel="noopener">Nigeria unemployment <i>&#8599;</i></a></article>
@@ -475,6 +516,41 @@
       e.submitter || e.target.querySelector('button'));
   });
 
+  document.getElementById('yl-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const sym = document.getElementById('yl-sym').value.trim(), chain = document.getElementById('yl-chain').value;
+    run(API + '/api/truth/yield?project=aave-v3&symbol=' + encodeURIComponent(sym) + '&chain=' + encodeURIComponent(chain), document.getElementById('yl-out'),
+      j => `<div class="big">${esc((Number(j.supply_apy) / 100).toFixed(2))}% supply APY</div><div class="muted">${esc(j.symbol)} on Aave v3, ${esc(String(j.chain || '').replace(/^./, c => c.toUpperCase()))} · block ${esc(j.block)} · ${esc((j.nodes_agreed || []).length)} nodes agreed</div>`,
+      e.submitter || e.target.querySelector('button'));
+  });
+  document.getElementById('rs-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = document.getElementById('rs-asset').value.trim();
+    run(API + '/api/truth/reserve?asset=' + encodeURIComponent(a), document.getElementById('rs-out'),
+      j => {
+        const n = Number(j.attested_reserve_whole).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        const amount = j.reserve_asset === 'USD' ? '$' + n : n + ' ' + j.reserve_asset;
+        const auditor = ((j.source || '').match(/auditor ([^;]+)/) || [])[1] || '';
+        const hrs = Math.round((j.age_seconds || 0) / 3600);
+        return `<div class="big">${esc(amount)}</div><div class="muted">${esc(j.asset)} reserves${auditor ? ' · attested by ' + esc(auditor) : ''} · updated ${esc(String(j.updated_at || '').slice(0, 16).replace('T', ' '))} UTC (${hrs} h ago) · block ${esc(j.block)} · ${esc((j.nodes_agreed || []).length)} nodes agreed</div>`;
+      },
+      e.submitter || e.target.querySelector('button'));
+  });
+  document.getElementById('bz-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = document.getElementById('bz-domain').value.trim();
+    run(API + '/api/truth/b2b?domain=' + encodeURIComponent(d), document.getElementById('bz-out'),
+      j => {
+        if (!j.company_found) return `<div class="big bad">No company found</div><div class="muted">${esc(j.note || '')}</div>`;
+        const list = v => Array.isArray(v) ? v.join(', ') : v;
+        const rows = [['LEI', j.lei], ['Registration', j.registration_number], ['Headquarters', j.headquarters], ['CEO', list(j.ceo)], ['Employees', j.employee_count ? Number(j.employee_count).toLocaleString('en-US') + (j.employee_count_as_of ? ' (' + j.employee_count_as_of + ')' : '') : null], ['Industry', list(j.industry)]]
+          .filter(r => r[1]).map(r => `<div class="muted">${esc(r[0])}: ${esc(r[1])}</div>`).join('');
+        const nv = (j.not_verifiable || []).map(f => String(f).replace(/_/g, ' ')).join(', ');
+        return `<div class="big">${esc(j.legal_entity_name || j.common_name || '')}</div>${rows}${nv ? `<div class="muted">Not verifiable: ${esc(nv)}</div>` : ''}`;
+      },
+      e.submitter || e.target.querySelector('button'));
+  });
+
 
   /* menu */
   (function () {
@@ -542,9 +618,11 @@
   });
 
   /* example chips fill the input and run it */
-  const target = { cve: 'cve-id', wx: 'wx-place', tr: 'tr-q' };
+  const target = { cve: 'cve-id', wx: 'wx-place', tr: 'tr-q', yl: 'yl-sym', rs: 'rs-asset', bz: 'bz-domain' };
   document.querySelectorAll('.ex .chip[data-for]').forEach(c => c.addEventListener('click', () => {
-    document.getElementById(target[c.dataset.for]).value = c.dataset.v;
+    const [v, chain] = c.dataset.v.split('|');
+    document.getElementById(target[c.dataset.for]).value = v;
+    if (chain && c.dataset.for === 'yl') document.getElementById('yl-chain').value = chain;
     document.getElementById(c.dataset.for + '-form').requestSubmit();
   }));
 </script>
