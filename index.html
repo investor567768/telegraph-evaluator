@@ -162,6 +162,8 @@
   .s .intents { display:flex; flex-wrap:wrap; gap:6px; }
   .s .try { margin-top:auto; align-self:flex-start; display:inline-flex; gap:6px; align-items:center; padding:9px 14px; border:1px solid var(--line-2); border-radius:10px; color:var(--text); text-decoration:none; font-weight:600; font-size:.92rem; background:var(--surface-2); }
   .s .try:hover { border-color:var(--accent); }
+  .s .acts { margin-top:auto; display:flex; flex-wrap:wrap; gap:8px; }
+  .s .acts .try { margin-top:0; }
   .s .try i { font-style:normal; color:var(--accent); }
 
   /* fold */
@@ -327,6 +329,49 @@
         <div class="ex"><button type="button" class="chip" data-for="bz" data-v="siemens.com">siemens.com</button><button type="button" class="chip" data-for="bz" data-v="sap.com">sap.com</button><button type="button" class="chip" data-for="bz" data-v="acme.example">acme.example</button></div>
         <div class="out" id="bz-out"><span class="muted">Try siemens.com, or acme.example to see a refusal.</span></div>
       </section>
+
+      <section class="card chk">
+        <h3>Company registry record</h3>
+        <p class="proves">Shows: a company's registered details can be checked against the official LEI register.</p>
+        <p>Legal name, LEI, registration number, status and registered address from GLEIF, searched by legal name and country, the same query Anjoman uses.</p>
+        <div class="chips-i"><span class="tag">CORPORATE_REGISTRY_LOOKUP_GENERAL</span></div>
+        <form id="rg-form">
+          <input id="rg-name" value="Siemens Aktiengesellschaft" aria-label="Legal name" autocomplete="off">
+          <input id="rg-country" value="DE" aria-label="Country code (2 letters)" autocomplete="off" maxlength="2" style="flex:0 1 70px">
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="rg" data-v="Siemens Aktiengesellschaft|DE">Siemens</button><button type="button" class="chip" data-for="rg" data-v="Toyota Motor Corporation|JP">Toyota</button><button type="button" class="chip" data-for="rg" data-v="Apple Inc.|US">Apple</button></div>
+        <div class="out" id="rg-out"><span class="muted">Type the full legal name and a 2-letter country code.</span></div>
+      </section>
+
+      <section class="card chk">
+        <h3>Exchange rate now</h3>
+        <p class="proves">Shows: a miner's exchange rate can be checked against two independent sources at once.</p>
+        <p>The rate from the European Central Bank (via Frankfurter) and from open.er-api, side by side, with the gap between them.</p>
+        <div class="chips-i"><span class="tag">FX_NOW_EUR</span><span class="tag">FX_NOW_CAD</span><span class="tag">FX_NOW_SEK</span></div>
+        <form id="fx-form">
+          <input id="fx-from" value="EUR" aria-label="From currency" autocomplete="off" maxlength="3">
+          <input id="fx-to" value="USD" aria-label="To currency" autocomplete="off" maxlength="3">
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="fx" data-v="EUR|USD">EUR to USD</button><button type="button" class="chip" data-for="fx" data-v="CAD|USD">CAD to USD</button><button type="button" class="chip" data-for="fx" data-v="SEK|USD">SEK to USD</button></div>
+        <div class="out" id="fx-out"><span class="muted">Try EUR, CAD or SEK to USD.</span></div>
+      </section>
+
+      <section class="card chk">
+        <h3>Macro indicator for a year</h3>
+        <p class="proves">Shows: a country's yearly figure can be checked against the IMF and the World Bank together.</p>
+        <p>Unemployment, inflation or real GDP growth for a country and year, from the IMF and the World Bank side by side, with the gap in percentage points.</p>
+        <div class="chips-i"><span class="tag">MACRO_ECONOMIC_INDICATOR</span></div>
+        <form id="mc-form">
+          <select id="mc-ind" aria-label="Indicator"><option value="unemployment">Unemployment</option><option value="inflation">Inflation</option><option value="gdp">GDP growth</option></select>
+          <input id="mc-country" value="DEU" aria-label="Country code (3 letters)" autocomplete="off" maxlength="3" style="flex:0 1 80px">
+          <input id="mc-year" value="2023" aria-label="Year" autocomplete="off" maxlength="4" style="flex:0 1 80px">
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="mc" data-v="DEU|unemployment|2023">Germany unemployment</button><button type="button" class="chip" data-for="mc" data-v="USA|inflation|2023">US inflation</button><button type="button" class="chip" data-for="mc" data-v="JPN|gdp|2023">Japan GDP growth</button></div>
+        <div class="out" id="mc-out"><span class="muted">Pick an indicator, a 3-letter country code and a year.</span></div>
+      </section>
     </div>
   </div>
 </section>
@@ -374,15 +419,15 @@
     <h2>All my truth sources.</h2>
     <p class="muted">Twelve sources on 15 Intents, covering all 15 hackathon missions. Each is public, needs no key, and returns an error when it cannot answer.</p>
     <div class="src">
-      <article class="s"><h3>CVE severity scores</h3><p class="ref">NIST National Vulnerability Database, with CVE.org as fallback.</p><div class="intents"><span class="tag">CVE_LOOKUP_CVSS</span><span class="tag">VULNERABILITY_TRIAGE_GENERAL</span></div><a class="try" href="#cve-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>Observed weather on a past day</h3><p class="ref">Open-Meteo, the reference Telegraph names for this Intent.</p><div class="intents"><span class="tag">WEATHER_FORECAST_VERIFY_GENERAL</span></div><a class="try" href="#wx-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>US airport disruption now</h3><p class="ref">FAA National Airspace System status.</p><div class="intents"><span class="tag">TRAVEL_DISRUPTION_GENERAL</span></div><a class="try" href="#tr-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>Who is behind a company domain</h3><p class="ref">DNS, Wikidata and GLEIF. Every field names its source; tax ID is never guessed.</p><div class="intents"><span class="tag">B2B_IDENTITY_ENRICHMENT_GENERAL</span></div><a class="try" href="#bz-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>Aave v3 supply rate</h3><p class="ref">Read from the Aave v3 Pool contract at one pinned block by two public RPC nodes that must agree. In basis points; Aave v3 only, never guessed.</p><div class="intents"><span class="tag">CRYPTO_YIELD_RATE_GENERAL</span></div><a class="try" href="#yl-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>Attested reserves</h3><p class="ref">Chainlink Proof of Reserve feeds on Ethereum, read at one pinned block by two public RPC nodes that must agree. Stale attestations refused. TUSD, FBTC and USDW only.</p><div class="intents"><span class="tag">ASSET_RESERVE_ATTESTATION_GENERAL</span></div><a class="try" href="#rs-form">Try it above <i>&darr;</i></a></article>
-      <article class="s"><h3>Company registry details</h3><p class="ref">GLEIF, the global Legal Entity Identifier register.</p><div class="intents"><span class="tag">CORPORATE_REGISTRY_LOOKUP_GENERAL</span></div><a class="try" href="https://api.gleif.org/api/v1/lei-records/W38RGI023J3WT1HWRP32" target="_blank" rel="noopener">Siemens AG record <i>&#8599;</i></a></article>
-      <article class="s"><h3>Exchange rates</h3><p class="ref">European Central Bank reference rates.</p><div class="intents"><span class="tag">FX_NOW_EUR</span><span class="tag">FX_NOW_CAD</span><span class="tag">FX_NOW_SEK</span></div><a class="try" href="https://api.frankfurter.dev/v1/latest?from=EUR&amp;to=USD" target="_blank" rel="noopener">EUR to USD now <i>&#8599;</i></a></article>
-      <article class="s"><h3>Macro indicators (GDP growth and similar)</h3><p class="ref">IMF and World Bank.</p><div class="intents"><span class="tag">MACRO_ECONOMIC_INDICATOR</span></div><a class="try" href="https://api.worldbank.org/v2/country/NG/indicator/SL.UEM.TOTL.ZS?format=json&amp;mrv=3" target="_blank" rel="noopener">Nigeria unemployment <i>&#8599;</i></a></article>
+      <article class="s"><h3>CVE severity scores</h3><p class="ref">NIST National Vulnerability Database, with CVE.org as fallback.</p><div class="intents"><span class="tag">CVE_LOOKUP_CVSS</span><span class="tag">VULNERABILITY_TRIAGE_GENERAL</span></div><div class="acts"><a class="try" href="#cve-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/cve?cve_id=CVE-2021-44228" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Observed weather on a past day</h3><p class="ref">Open-Meteo, the reference Telegraph names for this Intent.</p><div class="intents"><span class="tag">WEATHER_FORECAST_VERIFY_GENERAL</span></div><div class="acts"><a class="try" href="#wx-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/weather?location=Paris%2C%20France&amp;date=2026-11-30" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>US airport disruption now</h3><p class="ref">FAA National Airspace System status.</p><div class="intents"><span class="tag">TRAVEL_DISRUPTION_GENERAL</span></div><div class="acts"><a class="try" href="#tr-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/travel?route_or_flight=JFK-ATL" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Who is behind a company domain</h3><p class="ref">DNS, Wikidata and GLEIF. Every field names its source; tax ID is never guessed.</p><div class="intents"><span class="tag">B2B_IDENTITY_ENRICHMENT_GENERAL</span></div><div class="acts"><a class="try" href="#bz-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/b2b?domain=siemens.com" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Aave v3 supply rate</h3><p class="ref">Read from the Aave v3 Pool contract at one pinned block by two public RPC nodes that must agree. In basis points; Aave v3 only, never guessed.</p><div class="intents"><span class="tag">CRYPTO_YIELD_RATE_GENERAL</span></div><div class="acts"><a class="try" href="#yl-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/yield?project=aave-v3&amp;symbol=USDC&amp;chain=Ethereum" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Attested reserves</h3><p class="ref">Chainlink Proof of Reserve feeds on Ethereum, read at one pinned block by two public RPC nodes that must agree. Stale attestations refused. TUSD, FBTC and USDW only.</p><div class="intents"><span class="tag">ASSET_RESERVE_ATTESTATION_GENERAL</span></div><div class="acts"><a class="try" href="#rs-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/reserve?asset=TUSD" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Company registry details</h3><p class="ref">GLEIF, the global Legal Entity Identifier register.</p><div class="intents"><span class="tag">CORPORATE_REGISTRY_LOOKUP_GENERAL</span></div><div class="acts"><a class="try" href="#rg-form">Try it above <i>&darr;</i></a><a class="try" href="https://api.gleif.org/api/v1/lei-records?filter%5Bentity.names%5D=Siemens%20Aktiengesellschaft&amp;filter%5Bentity.legalAddress.country%5D=DE&amp;page%5Bsize%5D=1" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Exchange rates</h3><p class="ref">European Central Bank reference rates.</p><div class="intents"><span class="tag">FX_NOW_EUR</span><span class="tag">FX_NOW_CAD</span><span class="tag">FX_NOW_SEK</span></div><div class="acts"><a class="try" href="#fx-form">Try it above <i>&darr;</i></a><a class="try" href="https://api.frankfurter.dev/v1/latest?from=EUR&amp;to=USD" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Macro indicators (GDP growth and similar)</h3><p class="ref">IMF and World Bank.</p><div class="intents"><span class="tag">MACRO_ECONOMIC_INDICATOR</span></div><div class="acts"><a class="try" href="#mc-form">Try it above <i>&darr;</i></a><a class="try" href="https://api.worldbank.org/v2/country/DEU/indicator/SL.UEM.TOTL.ZS?date=2023&amp;format=json" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
       <article class="s"><h3>DeFi pool liquidity</h3><p class="ref">DexScreener and GeckoTerminal, read at the same moment.</p><div class="intents"><span class="tag">LIQUIDITY_DEPTH_VERIFY_GENERAL</span></div><a class="try" href="seller-check.html">Seller check tool <i>&#8599;</i></a></article>
       <article class="s"><h3>Ship arrivals at Finnish ports</h3><p class="ref">Fintraffic Digitraffic port calls: planned and actual arrival and departure times for every ship call.</p><div class="intents"><span class="tag">SHIPMENT_DELAY_RISK_GENERAL</span></div><a class="try" href="https://github.com/investor567768/telegraph-evaluator/blob/main/digitraffic-truth-source.yaml" target="_blank" rel="noopener">See the source <i>&#8599;</i></a></article>
       <article class="s"><h3>Agent delivery check</h3><p class="ref">Judges an agent's delivered company report against the order, field by field, using GLEIF.</p><div class="intents"><span class="tag">TASK_EXECUTION_QUALITY_GENERAL</span></div><a class="try" href="#delivery">Try it above <i>&uarr;</i></a></article>
@@ -413,11 +458,13 @@
       <summary>How each answer can be checked</summary>
       <div class="fold-body">
         <p class="muted">Every answer from the live checkers says where it came from: which organisation scored the CVE and which CVSS version, or which place was matched, its coordinates and which data set was used. Unknown CVEs, unscored CVEs, unknown places and days that haven't finished return an error, so a miner is never marked wrong against a guessed reference.</p>
-        <p class="muted" style="margin-bottom:0">The four endpoints are free and keyless:</p>
+        <p class="muted" style="margin-bottom:0">The endpoints on this site are free and keyless:</p>
         <div class="ep"><code id="ep1">https://telegraph-evaluator.vercel.app/api/truth/cve?cve_id=…</code><button class="copy" type="button" data-c="ep1">Copy</button></div>
         <div class="ep"><code id="ep2">https://telegraph-evaluator.vercel.app/api/truth/weather?location=…&amp;date=YYYY-MM-DD</code><button class="copy" type="button" data-c="ep2">Copy</button></div>
         <div class="ep"><code id="ep3">https://telegraph-evaluator.vercel.app/api/truth/travel?route_or_flight=…</code><button class="copy" type="button" data-c="ep3">Copy</button></div>
         <div class="ep"><code id="ep4">https://telegraph-evaluator.vercel.app/api/truth/b2b?domain=…</code><button class="copy" type="button" data-c="ep4">Copy</button></div>
+        <div class="ep"><code id="ep5">https://telegraph-evaluator.vercel.app/api/truth/yield?project=aave-v3&amp;symbol=…&amp;chain=…</code><button class="copy" type="button" data-c="ep5">Copy</button></div>
+        <div class="ep"><code id="ep6">https://telegraph-evaluator.vercel.app/api/truth/reserve?asset=…</code><button class="copy" type="button" data-c="ep6">Copy</button></div>
       </div>
     </details>
   </div>
@@ -551,6 +598,31 @@
       e.submitter || e.target.querySelector('button'));
   });
 
+  const pair = (a, b, unit) => `<div class="muted">${esc(a.name)}: ${a.error ? '<span class="err">' + esc(a.error) + '</span>' : '<strong>' + esc(a.rate ?? a.value) + unit + '</strong>'} · <a href="${esc(a.url)}" target="_blank" rel="noopener">source &#8599;</a></div>`;
+  document.getElementById('rg-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = document.getElementById('rg-name').value.trim(), c = document.getElementById('rg-country').value.trim();
+    run(API + '/api/look?kind=registry&name=' + encodeURIComponent(n) + '&country=' + encodeURIComponent(c), document.getElementById('rg-out'),
+      j => !j.found ? `<div class="big bad">No record found</div><div class="muted">GLEIF has no entity with this name in ${esc(j.query.country)}. Use the full legal name, including its legal form. · <a href="${esc(j.source_url)}" target="_blank" rel="noopener">source &#8599;</a></div>`
+        : `<div class="big">${esc(j.legal_name)}</div>` + (j.english_name ? `<div class="muted">English name: ${esc(j.english_name)}</div>` : '') + [['LEI', j.lei], ['Registration', j.registration_id], ['Status', j.status], ['Jurisdiction', j.jurisdiction], ['Registered address', j.registered_address], ['Registered in this legal form', j.incorporated]]
+          .filter(r => r[1]).map(r => `<div class="muted">${esc(r[0])}: ${esc(r[1])}</div>`).join('') + `<div class="muted"><a href="${esc(j.source_url)}" target="_blank" rel="noopener">GLEIF record &#8599;</a></div>`,
+      e.submitter || e.target.querySelector('button'));
+  });
+  document.getElementById('fx-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = document.getElementById('fx-from').value.trim(), t = document.getElementById('fx-to').value.trim();
+    run(API + '/api/look?kind=fx&from=' + encodeURIComponent(f) + '&to=' + encodeURIComponent(t), document.getElementById('fx-out'),
+      j => { const v = j.sources.find(x => !x.error); return `<div class="big">1 ${esc(j.from)} = ${esc(v.rate)} ${esc(j.to)}</div>` + j.sources.map(x => pair(x, null, '')).join('') + (j.gap_percent !== null ? `<div class="muted">The two sources differ by ${esc(j.gap_percent)}%.</div>` : ''); },
+      e.submitter || e.target.querySelector('button'));
+  });
+  document.getElementById('mc-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const i = document.getElementById('mc-ind').value, c = document.getElementById('mc-country').value.trim(), y = document.getElementById('mc-year').value.trim();
+    run(API + '/api/look?kind=macro&indicator=' + encodeURIComponent(i) + '&country=' + encodeURIComponent(c) + '&year=' + encodeURIComponent(y), document.getElementById('mc-out'),
+      j => { const v = j.sources.find(x => !x.error); return `<div class="big">${esc(Number(v.value).toFixed(2))}%</div><div class="muted">${esc(j.indicator)}, ${esc(j.country)}, ${esc(j.year)}</div>` + j.sources.map(x => pair(x, null, '%')).join('') + (j.gap_points !== null ? `<div class="muted">The two sources differ by ${esc(j.gap_points)} percentage points.</div>` : ''); },
+      e.submitter || e.target.querySelector('button'));
+  });
+
 
   /* menu */
   (function () {
@@ -618,11 +690,14 @@
   });
 
   /* example chips fill the input and run it */
-  const target = { cve: 'cve-id', wx: 'wx-place', tr: 'tr-q', yl: 'yl-sym', rs: 'rs-asset', bz: 'bz-domain' };
+  const target = { cve: 'cve-id', wx: 'wx-place', tr: 'tr-q', yl: 'yl-sym', rs: 'rs-asset', bz: 'bz-domain', rg: 'rg-name', fx: 'fx-from', mc: 'mc-country' };
   document.querySelectorAll('.ex .chip[data-for]').forEach(c => c.addEventListener('click', () => {
-    const [v, chain] = c.dataset.v.split('|');
+    const [v, x, z] = c.dataset.v.split('|');
     document.getElementById(target[c.dataset.for]).value = v;
-    if (chain && c.dataset.for === 'yl') document.getElementById('yl-chain').value = chain;
+    if (x && c.dataset.for === 'yl') document.getElementById('yl-chain').value = x;
+    if (x && c.dataset.for === 'rg') document.getElementById('rg-country').value = x;
+    if (x && c.dataset.for === 'fx') document.getElementById('fx-to').value = x;
+    if (x && c.dataset.for === 'mc') { document.getElementById('mc-ind').value = x; document.getElementById('mc-year').value = z; }
     document.getElementById(c.dataset.for + '-form').requestSubmit();
   }));
 </script>
