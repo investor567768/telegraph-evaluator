@@ -34,7 +34,9 @@ async function registry(q) {
   const e = rec.attributes.entity;
   const a = e.legalAddress || {};
   const legal = e.legalName && e.legalName.name;
-  const en = (e.otherNames || []).find(n => /^en/i.test(n.language || '') && n.name && n.name !== legal);
+  // Only when the legal name is in a non-Latin script (e.g. Japanese): show its English legal name. Former names are never used.
+  const nonLatin = /[^\u0000-\u024F\u1E00-\u1EFF\s.,&'()\-]/.test(legal || '');
+  const en = nonLatin ? (e.otherNames || []).find(n => /^en/i.test(n.language || '') && n.name && n.name !== legal && !/PREVIOUS/i.test(n.type || '')) : null;
   return { kind: 'registry', found: true, query: { name, country },
     legal_name: legal, english_name: en ? en.name : null, lei: rec.attributes.lei || rec.id,
     registration_id: e.registeredAs || null, status: e.status, jurisdiction: e.jurisdiction,
