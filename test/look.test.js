@@ -39,6 +39,15 @@ test('registry: a legal name in another script also shows its English name from 
   assert.equal(a.registration_id, '1803-01-018771');
 });
 
+test('registry: a former name is never shown as the English name', async () => {
+  mock([['api.gleif.org', ok({ data: [{ id: 'HWUPKR0MPOU8FGXBT394', attributes: { lei: 'HWUPKR0MPOU8FGXBT394', entity: {
+    legalName: { name: 'Apple Inc.', language: 'en' }, otherNames: [{ name: 'Apple Computer, Inc.', language: 'en', type: 'PREVIOUS_LEGAL_NAME' }],
+    registeredAs: '806592', status: 'ACTIVE', jurisdiction: 'US-CA', legalAddress: { addressLines: [], country: 'US' } } } }] })]]);
+  const a = await answer({ kind: 'registry', name: 'Apple Inc.', country: 'US' });
+  assert.equal(a.legal_name, 'Apple Inc.');
+  assert.equal(a.english_name, null);
+});
+
 test('registry: no match is reported, not guessed; bad input refused', async () => {
   mock([['api.gleif.org', ok({ data: [] })]]);
   const a = await answer({ kind: 'registry', name: 'Nonexistent Widgets GmbH', country: 'DE' });
