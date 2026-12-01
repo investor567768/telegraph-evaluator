@@ -598,7 +598,7 @@
       e.submitter || e.target.querySelector('button'));
   });
 
-  const pair = (a, b, unit) => `<div class="muted">${esc(a.name)}: ${a.error ? '<span class="err">' + esc(a.error) + '</span>' : '<strong>' + esc(a.rate ?? a.value) + unit + '</strong>'} · <a href="${esc(a.url)}" target="_blank" rel="noopener">source &#8599;</a></div>`;
+  const pair = (a, b, unit) => `<div class="muted">${esc(a.name)}: ${a.error ? '<span class="err">' + esc(a.error) + '</span>' : '<strong>' + esc(a.rate ?? (typeof a.value === 'number' ? Math.round(a.value * 100) / 100 : a.value)) + unit + '</strong>'} · <a href="${esc(a.url)}" target="_blank" rel="noopener">source &#8599;</a></div>`;
   document.getElementById('rg-form').addEventListener('submit', e => {
     e.preventDefault();
     const n = document.getElementById('rg-name').value.trim(), c = document.getElementById('rg-country').value.trim();
