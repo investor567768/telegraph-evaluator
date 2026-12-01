@@ -1,0 +1,49 @@
+version: '1'
+kind: miner
+id: 0
+slug: truth-aave-v3-supply-apy-onchain-evaluator
+name: Aave v3 supply APY read from the Pool contract (two public RPC nodes)
+description: Public, no-key https endpoint that returns the current supply APY of an Aave v3 reserve, read from the Aave v3 Pool contract itself rather than from an aggregator. The latest block minus 2 is pinned, the reserve is found by its exact symbol in the pool's reserve list, and currentLiquidityRate is read at that block from two different public RPC providers. If the two nodes disagree, or fewer than two answer, there is no answer. supply_apy is in basis points (1% = 100 bps) and compounds per second as Aave does. Scope is Aave v3 on Ethereum, Arbitrum, Base, Optimism, Polygon and Avalanche; any other project or chain returns an error, never a guess. Every answer includes the block, pool, asset address, raw rate and the two nodes used. Source code and tests are at github.com/investor567768/telegraph-evaluator (api/truth/yield.js).
+base_url: https://telegraph-evaluator.vercel.app
+auth:
+  type: none
+endpoints:
+- path: /aave-v3-supply-apy
+  external_path: /api/truth/yield
+  method: GET
+  description: One Aave v3 reserve in, its supply APY out. Fields project, symbol, chain, supply_apy (basis points), supply_apy_percent, supply_apr (basis points), unit, asset, pool, block, chain_id, liquidity_rate_ray, nodes_agreed, method, checked_at.
+  intents:
+  - CRYPTO_YIELD_RATE_GENERAL
+  params:
+    query:
+      required:
+      - name: project
+        type: string
+        intents: ['*']
+        description: The lending protocol. Only aave-v3 is answered (aave, Aave V3 also accepted).
+      - name: symbol
+        type: string
+        intents: ['*']
+        description: The asset of the pool, exactly as the token's symbol, for example USDC or WETH.
+      - name: chain
+        type: string
+        intents: ['*']
+        description: Ethereum, Arbitrum, Base, Optimism, Polygon or Avalanche.
+intent_mapping:
+  CRYPTO_YIELD_RATE_GENERAL:
+    endpoint: /aave-v3-supply-apy
+    input:
+      project:
+        from: project
+        how: "The lending protocol, for example aave-v3."
+      symbol:
+        from: symbol
+        how: "The asset of the pool, for example USDC."
+      chain:
+        from: chain
+        how: "The chain of the pool, for example Ethereum."
+    output:
+      supply_apy: { path: supply_apy }
+semantics:
+  supported_intents:
+  - CRYPTO_YIELD_RATE_GENERAL
