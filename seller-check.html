@@ -18,6 +18,10 @@
   #seller { margin-top: 18px; }
   #verdict { margin-top: 12px; font-weight: 600; }
   .err { color: #b91c1c; }
+  #when, #srcgap, #verdict { overflow-wrap: anywhere; }
+  #out { width: 100%; table-layout: fixed; }
+  #out th, #out td { overflow-wrap: break-word; font-size: .92em; }
+  #out td:first-child, #out th:first-child { width: 28%; }
 </style>
 </head>
 <body>
@@ -33,10 +37,11 @@
   <option value="bsc">bsc</option>
   <option value="arbitrum">arbitrum</option>
   <option value="polygon">polygon</option>
+  <option value="solana">solana</option>
 </select>
 
 <label for="pool">Pool address</label>
-<input id="pool" placeholder="0x...">
+<input id="pool" placeholder="0x... (or a Solana pool address)">
 
 <label for="sellerVal">Seller's answer in USD (optional, paste from the Anjoman job)</label>
 <input id="sellerVal" placeholder="e.g. 77251912.58, 75.07M or 750k">
@@ -54,13 +59,14 @@
 <p class="note" id="when"></p>
 
 <script>
-const GT = { ethereum: 'eth', base: 'base', bsc: 'bsc', arbitrum: 'arbitrum', polygon: 'polygon_pos' };
+const GT = { ethereum: 'eth', base: 'base', bsc: 'bsc', arbitrum: 'arbitrum', polygon: 'polygon_pos', solana: 'solana' };
 const PRESETS = [
   ['ethereum', '0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640', 'Ethereum WETH/USDC'],
   ['base', '0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38', 'Base WETH/USDC'],
   ['bsc', '0x172fcd41e0913e95784454622d1c3724f546f849', 'BSC USDT/WBNB'],
   ['arbitrum', '0xc6962004f452be9203591991d15f6b388e09e8d0', 'Arbitrum USDC/WETH'],
-  ['polygon', '0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7', 'Polygon WPOL/USDT']
+  ['polygon', '0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7', 'Polygon WPOL/USDT'],
+  ['solana', '58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2', 'Solana SOL/USDC']
 ];
 const poolsDiv = document.getElementById('pools');
 PRESETS.forEach(([c, a, name]) => {
@@ -105,7 +111,9 @@ function readValue(v) {
 
 document.getElementById('run').onclick = async () => {
   const chain = document.getElementById('chain').value;
-  const pool = document.getElementById('pool').value.trim().toLowerCase();
+  // EVM addresses are not case-sensitive; Solana addresses are, so they are kept exactly as typed.
+  const rawPool = document.getElementById('pool').value.trim();
+  const pool = chain === 'solana' ? rawPool : rawPool.toLowerCase();
   const parsed = parseAmount(document.getElementById('sellerVal').value);
   const seller = parsed.value;
   document.getElementById('out').hidden = false;
