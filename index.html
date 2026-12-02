@@ -372,6 +372,20 @@
         <div class="ex"><button type="button" class="chip" data-for="mc" data-v="DEU|unemployment|2023">Germany unemployment</button><button type="button" class="chip" data-for="mc" data-v="USA|inflation|2023">US inflation</button><button type="button" class="chip" data-for="mc" data-v="JPN|gdp|2023">Japan GDP growth</button></div>
         <div class="out" id="mc-out"><span class="muted">Pick an indicator, a 3-letter country code and a year.</span></div>
       </section>
+
+      <section class="card chk">
+        <h3>Shelf price at a store</h3>
+        <p class="proves">Shows: a miner's shelf price can be checked against a price someone recorded with proof.</p>
+        <p>The latest price of a product at a store from Open Prices, recorded with a photo of the shelf tag or the receipt. Barcode only; prices older than 180 days or without proof are refused.</p>
+        <div class="chips-i"><span class="tag">LIVE_SHELF_PRICE_GENERAL</span></div>
+        <form id="sp-form">
+          <input id="sp-product" value="3017620422003" aria-label="Product barcode" autocomplete="off" inputmode="numeric">
+          <input id="sp-store" value="Carrefour" aria-label="Store, optionally with city" autocomplete="off">
+          <button class="go">Check</button>
+        </form>
+        <div class="ex"><button type="button" class="chip" data-for="sp" data-v="3017620422003|Carrefour">Nutella at Carrefour</button><button type="button" class="chip" data-for="sp" data-v="3017620422003|Carrefour Express, La Tronche">Nutella, La Tronche</button><button type="button" class="chip" data-for="sp" data-v="Nutella|Carrefour">Name instead of barcode</button></div>
+        <div class="out" id="sp-out"><span class="muted">Type a barcode and a store. Try "Name instead of barcode" to see a refusal.</span></div>
+      </section>
     </div>
   </div>
 </section>
@@ -425,6 +439,7 @@
       <article class="s"><h3>Who is behind a company domain</h3><p class="ref">DNS, Wikidata and GLEIF. Every field names its source; tax ID is never guessed.</p><div class="intents"><span class="tag">B2B_IDENTITY_ENRICHMENT_GENERAL</span></div><div class="acts"><a class="try" href="#bz-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/b2b?domain=siemens.com" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
       <article class="s"><h3>Aave v3 supply rate</h3><p class="ref">Read from the Aave v3 Pool contract at one pinned block by two public RPC nodes that must agree. In basis points; Aave v3 only, never guessed.</p><div class="intents"><span class="tag">CRYPTO_YIELD_RATE_GENERAL</span></div><div class="acts"><a class="try" href="#yl-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/yield?project=aave-v3&amp;symbol=USDC&amp;chain=Ethereum" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
       <article class="s"><h3>Attested reserves</h3><p class="ref">Chainlink Proof of Reserve feeds on Ethereum, read at one pinned block by two public RPC nodes that must agree. Stale attestations refused. TUSD, FBTC and USDW only.</p><div class="intents"><span class="tag">ASSET_RESERVE_ATTESTATION_GENERAL</span></div><div class="acts"><a class="try" href="#rs-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/reserve?asset=TUSD" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
+      <article class="s"><h3>Shelf price at a store</h3><p class="ref">Open Prices by Open Food Facts: shelf prices recorded with a photo or receipt as proof. Barcode only, at most 180 days old.</p><div class="intents"><span class="tag">LIVE_SHELF_PRICE_GENERAL</span></div><div class="acts"><a class="try" href="#sp-form">Try it above <i>&darr;</i></a><a class="try" href="https://telegraph-evaluator.vercel.app/api/truth/shelf?product=3017620422003&amp;store=Carrefour" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
       <article class="s"><h3>Company registry details</h3><p class="ref">GLEIF, the global Legal Entity Identifier register.</p><div class="intents"><span class="tag">CORPORATE_REGISTRY_LOOKUP_GENERAL</span></div><div class="acts"><a class="try" href="#rg-form">Try it above <i>&darr;</i></a><a class="try" href="https://api.gleif.org/api/v1/lei-records?filter%5Bentity.names%5D=Siemens%20Aktiengesellschaft&amp;filter%5Bentity.legalAddress.country%5D=DE&amp;page%5Bsize%5D=1" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
       <article class="s"><h3>Exchange rates</h3><p class="ref">European Central Bank reference rates.</p><div class="intents"><span class="tag">FX_NOW_EUR</span><span class="tag">FX_NOW_CAD</span><span class="tag">FX_NOW_SEK</span></div><div class="acts"><a class="try" href="#fx-form">Try it above <i>&darr;</i></a><a class="try" href="https://api.frankfurter.dev/v1/latest?from=EUR&amp;to=USD" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
       <article class="s"><h3>Macro indicators (GDP growth and similar)</h3><p class="ref">IMF and World Bank.</p><div class="intents"><span class="tag">MACRO_ECONOMIC_INDICATOR</span></div><div class="acts"><a class="try" href="#mc-form">Try it above <i>&darr;</i></a><a class="try" href="https://api.worldbank.org/v2/country/DEU/indicator/SL.UEM.TOTL.ZS?date=2023&amp;format=json" target="_blank" rel="noopener">Raw source <i>&#8599;</i></a></div></article>
@@ -465,6 +480,7 @@
         <div class="ep"><code id="ep4">https://telegraph-evaluator.vercel.app/api/truth/b2b?domain=…</code><button class="copy" type="button" data-c="ep4">Copy</button></div>
         <div class="ep"><code id="ep5">https://telegraph-evaluator.vercel.app/api/truth/yield?project=aave-v3&amp;symbol=…&amp;chain=…</code><button class="copy" type="button" data-c="ep5">Copy</button></div>
         <div class="ep"><code id="ep6">https://telegraph-evaluator.vercel.app/api/truth/reserve?asset=…</code><button class="copy" type="button" data-c="ep6">Copy</button></div>
+        <div class="ep"><code id="ep7">https://telegraph-evaluator.vercel.app/api/truth/shelf?product=…&amp;store=…</code><button class="copy" type="button" data-c="ep7">Copy</button></div>
       </div>
     </details>
   </div>
@@ -623,6 +639,14 @@
       e.submitter || e.target.querySelector('button'));
   });
 
+  document.getElementById('sp-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const pr = document.getElementById('sp-product').value.trim(), st = document.getElementById('sp-store').value.trim();
+    run(API + '/api/truth/shelf?product=' + encodeURIComponent(pr) + '&store=' + encodeURIComponent(st), document.getElementById('sp-out'),
+      j => `<div class="big">${esc(Number(j.price).toFixed(2))} ${esc(j.currency)}</div><div class="muted">${esc(j.product_name || j.product)} at ${esc(j.store)}</div><div class="muted">Recorded ${esc(j.date)} (${esc(j.age_days)} days ago)${j.discounted ? ' · discounted' : ''} · proof #${esc(j.proof_id)} · <a href="${esc(j.price_url)}" target="_blank" rel="noopener">price record &#8599;</a></div>`,
+      e.submitter || e.target.querySelector('button'));
+  });
+
 
   /* menu */
   (function () {
@@ -690,13 +714,14 @@
   });
 
   /* example chips fill the input and run it */
-  const target = { cve: 'cve-id', wx: 'wx-place', tr: 'tr-q', yl: 'yl-sym', rs: 'rs-asset', bz: 'bz-domain', rg: 'rg-name', fx: 'fx-from', mc: 'mc-country' };
+  const target = { cve: 'cve-id', wx: 'wx-place', tr: 'tr-q', yl: 'yl-sym', rs: 'rs-asset', bz: 'bz-domain', rg: 'rg-name', fx: 'fx-from', mc: 'mc-country', sp: 'sp-product' };
   document.querySelectorAll('.ex .chip[data-for]').forEach(c => c.addEventListener('click', () => {
     const [v, x, z] = c.dataset.v.split('|');
     document.getElementById(target[c.dataset.for]).value = v;
     if (x && c.dataset.for === 'yl') document.getElementById('yl-chain').value = x;
     if (x && c.dataset.for === 'rg') document.getElementById('rg-country').value = x;
     if (x && c.dataset.for === 'fx') document.getElementById('fx-to').value = x;
+    if (x && c.dataset.for === 'sp') document.getElementById('sp-store').value = x;
     if (x && c.dataset.for === 'mc') { document.getElementById('mc-ind').value = x; document.getElementById('mc-year').value = z; }
     document.getElementById(c.dataset.for + '-form').requestSubmit();
   }));

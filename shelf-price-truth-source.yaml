@@ -1,0 +1,46 @@
+version: '1'
+kind: miner
+id: 0
+slug: truth-open-prices-shelf-price-evaluator
+name: Shelf price of a product at a store (Open Prices by Open Food Facts)
+description: Public, no-key https endpoint that returns the most recent shelf price of a product at a store, from Open Prices by Open Food Facts, an open database of shelf prices that people record, each with a photo of the shelf tag or the receipt as proof. The product must be a barcode (8 to 14 digits); product names are not matched, so no answer is guessed. The store is matched against each price's store brand and name; "Brand, City" also requires the city. Only prices with a proof, not marked as a duplicate and at most 180 days old count, and a regular price is preferred over a discounted one on the same date. Every answer includes the store, city, date, currency, proof id and a link to the price record. Source code and tests are at github.com/investor567768/telegraph-evaluator (api/truth/shelf.js).
+base_url: https://telegraph-evaluator.vercel.app
+auth:
+  type: none
+endpoints:
+- path: /shelf-price
+  external_path: /api/truth/shelf
+  method: GET
+  description: One product barcode and one store in, the latest proven shelf price out. Fields product, product_name, store, price (major currency units), currency, date, discounted, price_per, age_days, price_id, proof_id, store_osm, source, source_url, price_url, method, checked_at.
+  intents:
+  - LIVE_SHELF_PRICE_GENERAL
+  params:
+    query:
+      required:
+      - name: product
+        type: string
+        intents: ['*']
+        description: The product barcode (EAN or UPC, 8 to 14 digits), for example 3017620422003.
+      - name: store
+        type: string
+        intents: ['*']
+        description: The store or retailer, for example Carrefour, optionally with a city, for example Carrefour, Nancy.
+intent_mapping:
+  LIVE_SHELF_PRICE_GENERAL:
+    endpoint: /shelf-price
+    input:
+      product:
+        from: product
+        how: "The product's barcode (EAN or UPC digits only). If the query gives only a product name, this source does not apply."
+      store:
+        from: store
+        how: "The store or retailer name, optionally followed by a comma and the city, for example Carrefour, Nancy."
+    output:
+      price: { path: price }
+      currency: { path: currency }
+      product: { path: product_name }
+      store: { path: store }
+      date: { path: date }
+semantics:
+  supported_intents:
+  - LIVE_SHELF_PRICE_GENERAL
