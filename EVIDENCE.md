@@ -104,6 +104,8 @@ One ask sent directly to a liquidity miner, named by its Miner ID (Steady Solana
 |---|---|---|---|---|
 | 10:32:19 | $12,526,022.19 | +0.05% | -0.07% | `0x55ce796a637816a32d79d18e35d18f659ee76a0bfe54888fc86ed33db2a49d7e` |
 
+The operator of that miner (Discord user JDollar) replied in the Telegraph showcase thread that the call appears in her miner log at 10:32 UTC and that the miner reads the pool's token vaults directly from Solana. This is her statement; we did not check her log or her method. [Her message](https://discord.com/channels/1438396125609463881/1574380609839833139/1577638032855539733).
+
 What this shows: for this one pool, the three routed asks went to a miner answering a different question (protocol TVL) and were far from both truth sources, and one direct ask to a liquidity miner was within 0.1% of both.
 
 What it does not show:
