@@ -70,6 +70,17 @@ Matched to the organisers' additional commercial use cases (30 Nov). These are f
 | #51 Stablecoin treasury and #52 Institutional tokenised asset intelligence (reserves) | The reserve part: the reserve an auditor attests on chain through a Chainlink Proof of Reserve feed, read at a pinned block by two public RPC nodes that must agree; stale attestations are refused. TUSD, FBTC and USDW only. | [api/truth/reserve.js](api/truth/reserve.js), [reserve-truth-source.yaml](reserve-truth-source.yaml) |
 | #35 International merchant and product intelligence | The price part: the latest shelf price of a product at a store from Open Prices, recorded with a photo or receipt as proof. Barcode only; mostly grocery and store shelf prices, not online listings. | [api/truth/shelf.js](api/truth/shelf.js), [shelf-price-truth-source.yaml](shelf-price-truth-source.yaml) |
 
+## Solana use cases
+
+Matched to the five priority use cases in the organisers' Solana thread ("Solana Institutional AI & Commercial Applications", 23 Nov 2026). These are fits with the wording of each use case, not claims that a full product exists. Only material already in this repo is listed. Use case 5, Confidential Institutional Intelligence, is not covered.
+
+| Solana use case | Part this material supports | Where |
+|---|---|---|
+| 1. Institutional Transaction Intelligence & Settlement Assurance | The identity and delivery-check part: company identity from the GLEIF register, and a delivery check that accepts, rejects or holds a report. No sanctions screening and no payment on Solana. | [api/delivery-check.js](api/delivery-check.js) |
+| 2. Living Institutional Asset Intelligence | The reserve part: the reserve an auditor attests on chain through a Chainlink Proof of Reserve feed, read by two nodes that must agree. TUSD, FBTC and USDW only. No legal documents, ownership or redemption rights. | [api/truth/reserve.js](api/truth/reserve.js) |
+| 3. Agents buying competing intelligence selected by independent evaluation | The evaluation half: public truth sources that miner answers are checked against, and paid asks on a Solana pool. Three asks routed by Telegraph went to a miner that answered a different question (about 77.7% below both sources); one direct ask to a liquidity miner was within 0.1% of both. One pool, one day. No Pay.sh payment and no agent that buys by itself. | [EVIDENCE.md](EVIDENCE.md#paid-asks-on-a-solana-pool-routed-versus-direct-2-dec-2026) |
+| 4. Verified Global Trade & Autonomous Commerce | The evaluation half: the delivery check, the company identity check and the FX truth sources for EUR, CAD and SEK (see the #58 row above). No stablecoin payment is tied to a verdict. | [api/delivery-check.js](api/delivery-check.js) |
+
 ## Evidence
 | File | What it is |
 |---|---|
