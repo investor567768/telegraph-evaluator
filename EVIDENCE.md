@@ -76,6 +76,43 @@ Notes on the readings: for BSC, the first check screenshot was taken with the pr
 
 Result: on the first request per chain, 4 of 5 answered within 1% of both truth sources and 1 of 5 (Polygon) returned a reply that states the total liquidity "in USD: **" with the number missing, marked by Anjoman as partly done. Both truth sources had a value for that pool at the same moment (about $1.33 million, agreeing to 0.16%). A retry 9 minutes later did return a number, within 0.10% of both truth sources; that reply said earlier attempts "failed or were cut off due to budget limits", although no spending limit was set on this job. So the missing answer was intermittent, not a pool the seller cannot serve: 5 of 6 liquidity requests delivered an accurate number, 1 of 6 delivered none. Together with the free-text failures above, the truth sources separated three kinds of outcome: an accurate answer, an answer carrying a stale input, and a missing answer.
 
+## Paid asks on a Solana pool: routed versus direct (2 Dec 2026)
+Pool: Raydium SOL/USDC on Solana, `58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`. Question asked each time: "What is the total USD liquidity of the Solana pool 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 (Raydium SOL/USDC)?" All asks were paid in Telegraph test funds ($0.01 each) from this entrant's Anjoman account. The receipt pages show two different "Paid with" labels, so no payment rail is claimed.
+
+Three asks sent in the normal way (Telegraph chooses the miner). Each receipt page was shared from the Anjoman job and can be opened:
+
+| Time (UTC) | Miner chosen by Telegraph | Intent chosen | Answer | Receipt | Shared receipt page |
+|---|---|---|---|---|---|
+| 07:24 | Optivis TVL Oracle | `TVL_LOOKUP_GENERAL` | $2,789,049 | `0x5f5cb78546eb237797542a31e0c5748e836f57d907366441b250afd20ae2d245` | [page](https://anjoman.ai/shared/iaNuU9aDywIgYS4HtCMdFg) |
+| 07:27 | Optivis TVL Oracle | `TVL_LOOKUP_GENERAL` | $2,789,049 | `0xd9db10601ef5252c73fdeb58b2d1e8e728c5480abe5792a6dd1c565c53ad7b39` | [page](https://anjoman.ai/shared/pLZAChi915rViMe8vjDXjw) |
+| 07:30 | Optivis TVL Oracle | `TVL_LOOKUP_GENERAL` | $2,789,049 | `0x51a716b41df540b465a9ace732b0b9e8ab47b1e70c2254e2a5b9bb9d8e1ebdbe` | [page](https://anjoman.ai/shared/xkKUkCxZMu6l3-jtmFTKCg) |
+
+The 07:30 ask also wrote the Intent name `LIQUIDITY_DEPTH_VERIFY_GENERAL` at the end of the question and used the "Solana x402" option in the Anjoman form. It was routed the same way. Its receipt shows test funds, so no Solana payment is claimed. For the answer, Telegraph's explanation on the receipt page says the question was read as a request for the TVL of a named protocol ("Raydium").
+
+The two truth sources on this site, read at the same pool by the [seller check](https://telegraph-evaluator.vercel.app/seller-check.html):
+
+| Time (UTC) | DexScreener | GeckoTerminal |
+|---|---|---|
+| 07:23 | about $12.52M | about $12.54M |
+| 10:33 | $12,519,197.92 | $12,535,232.60 |
+
+The routed answer of $2,789,049 is about 77.7% below both sources. At 07:23 the seller check marked it outside 2% of at least one truth source (largest gap 77.76%).
+
+One ask sent directly to a liquidity miner, named by its Miner ID (Steady Solana Pool Liquidity, Miner ID 6203, run by another entrant), Intent `LIQUIDITY_DEPTH_VERIFY_GENERAL`, parameters `pool` and `chain` = `solana`:
+
+| Time (UTC) | Answer | Against DexScreener (10:33:46) | Against GeckoTerminal (10:33:48) | Receipt |
+|---|---|---|---|---|
+| 10:32:19 | $12,526,022.19 | +0.05% | -0.07% | `0x55ce796a637816a32d79d18e35d18f659ee76a0bfe54888fc86ed33db2a49d7e` |
+
+What this shows: for this one pool, the three routed asks went to a miner answering a different question (protocol TVL) and were far from both truth sources, and one direct ask to a liquidity miner was within 0.1% of both.
+
+What it does not show:
+- It is four asks about one pool on one day, not a study. It says nothing about how often routing picks a wrong miner, or about miner 6203's accuracy on other pools.
+- The three routed asks are the same question repeated, so they are not three independent results.
+- The direct ask went to a miner run by another entrant, chosen by us, after the routed asks. The routing choice is Telegraph's, not ours.
+- The pool readings come from the same two truth sources this entrant uploaded, so the comparison shows agreement with them, not an audit of the pool contract.
+- Testnet only.
+
 ## What this does and does not show
 - It shows the two providers agree closely on pool liquidity for these pools at one moment.
 - 16 of 20 differences are positive (DexScreener slightly higher). The likely cause is timing or token-price differences between the two APIs; this is not confirmed.
@@ -96,5 +133,6 @@ What the source returns when the input is wrong, so the node never takes a false
 In all three, the source gives no number at all rather than a wrong one. Per the Anjoman truth-source docs, a source that returns an error status or an unreadable answer is not counted, and if no reference exists for a question the Intent is simply not ranked that epoch, with no penalty to Providers. So a bad input cannot push a wrong reference value into a ranking through this source. (How the node's parser handles `pairs: null` specifically is inferred from those docs, not observed on the node.)
 
 ## Still to do
+- Repeat the routed-versus-direct check on more pools and more days.
 - Small pools (under $50,000) and a repeat run on a different day.
 - Repeat the live test on more pools and chains, and with other sellers if routing allows.

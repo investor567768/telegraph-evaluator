@@ -73,7 +73,7 @@ Matched to the organisers' additional commercial use cases (30 Nov). These are f
 ## Evidence
 | File | What it is |
 |---|---|
-| [EVIDENCE.md](EVIDENCE.md) | Liquidity: what was uploaded, the 20-pool check, live test on 5 chains, error cases, limits |
+| [EVIDENCE.md](EVIDENCE.md) | Liquidity: what was uploaded, the 20-pool check, live test on 5 chains, paid asks on a Solana pool (routed versus direct, 2 Dec 2026), error cases, limits |
 | [EVIDENCE-macro.md](EVIDENCE-macro.md) | Macro: both sources, the 175-country check, disagreements explained, error case, limits |
 | [EVIDENCE-fx.md](EVIDENCE-fx.md) | FX: both sources, the 29-currency check, the live test that caught a wrong 1.00 answer, error cases |
 | [EVIDENCE-fx-ranking.md](EVIDENCE-fx-ranking.md) | FX ranking check: the Intent's undefined direction, the top-ranked miner's live 1.0 answer, same value with different scores, rank swings (with a correction to the 18 Nov version) |
