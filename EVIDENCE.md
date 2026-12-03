@@ -5,7 +5,7 @@ Network: Telegraph testnet. Nothing here is a production or mainnet claim.
 ## What was submitted
 - Truth source: DexScreener public API (free, no key), file [`dexscreener-liquidity.yaml`](dexscreener-liquidity.yaml).
 - Intent: `LIQUIDITY_DEPTH_VERIFY_GENERAL` (asks: pool, chain; answers: liquidity_usd).
-- Uploaded through the Anjoman Evaluators page on 15 Nov 2026, 15:44 Lagos (14:44 UTC).
+- Uploaded through the Anjoman Evaluators page on 15 Nov 2026, 14:44 UTC.
 - Result shown by Anjoman: "Sent. 1 stored, 0 already there, 0 refused." Row state: Admitted.
 - Submissions are listed under 0x5726...365C; the account wallet is 0xd020A889542a55540D13a8A4ed199cD8CF318484.
 - Row state changed to Eligible (seen 15 Nov 2026, 16:14 UTC). Not yet claimed: frozen into a snapshot or used in a ranking.

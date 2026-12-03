@@ -123,7 +123,6 @@ Tutorial: [How to add a truth source to Telegraph in 15 minutes](TUTORIAL.md).
 - Anjoman account wallet: `0xd020A889542a55540D13a8A4ed199cD8CF318484` (gas sponsored by Anjoman; no fees paid for uploads).
 - Evaluation uploads are listed on Anjoman under the signing address shown as `0x5726…365C`.
 - Coordination thread: [bounties issue #202, Web3 Native & DeFi](https://github.com/telegraphprotocol/bounties/issues/202) (claimed 15 Nov 2026).
-- Eligibility: the entrant is in Nigeria; the organizers confirmed Nigeria is eligible and no KYC is required.
 
 ## Delivery check: did the agent do the job it was paid for? (commercial use case #8, added 26 Nov 2026)
 
