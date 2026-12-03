@@ -1,6 +1,6 @@
 # FX_NOW_EUR: how Telegraph ranks EUR miners (18 to 19 Nov 2026)
 
-Network: Telegraph testnet. Times UTC unless marked Lagos (UTC+1).
+Network: Telegraph testnet. All times are UTC.
 
 > **Correction (19 Nov 2026).** The first version of this page (18 Nov) said several miners report the rate "upside down" and are about 17% off. That was wrong. The official Intent definition allows either direction: "the live mid-market rate between the US dollar and the euro (USD/EUR or EUR/USD)" (organizers' `catalog/intents.json`). A miner answering 0.9117 euros per dollar and one answering 1.0968 dollars per euro are both giving a valid rate. The findings below are the ones that hold.
 
