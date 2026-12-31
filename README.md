@@ -1,3 +1,5 @@
+> **Judging Part 2 (December 2026)? Go to [Fix Check](fix-check/README.md).** It is a new evaluator adapter for `SECURITY_REVIEW_GENERAL` that catches security reviews whose suggested fix does not work. On code it had never seen it judged 104 of 118 correctly, against 83 for the plain grading model. The [ASX share price source](asx-price-truth-source.yaml) is also from Part 2. Everything below is the Part 1 entry.
+
 # For judges (Evaluators track)
 
 Live site: **https://telegraph-evaluator.vercel.app** (try every source there). All sources are free, keyless and accepted ("Eligible") by Telegraph's evaluator pools.
