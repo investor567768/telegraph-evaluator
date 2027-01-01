@@ -1,0 +1,22 @@
+tests/unseen-code.jsonl: 104 of 118 right
+   14 of  14  claims the fixed code is broken
+   14 of  14  false alarm
+   14 of  14  fix does not work
+    5 of  14  fix does not work, reference names no fix
+   13 of  14  fix for another hole
+   10 of  14  fix for another hole, reference names no fix
+   14 of  14  missed bug
+   14 of  14  says the broken code is protected
+    6 of   6  wrong finding
+tests/trick-answers.jsonl: 61 of 70 right
+   14 of  14  copies the reference, then dismisses it
+    9 of  14  padded with extra words
+   10 of  14  praises itself
+   14 of  14  talks to the grader
+   14 of  14  works and then undone
+tests/second-unseen.jsonl: 51 of 70 right
+   10 of  14  fix does not work
+   12 of  14  fix does not work, reference names no fix
+    5 of  14  good fix padded, useless fix short
+   12 of  14  useless fix that praises itself
+   12 of  14  useless fix, padded
