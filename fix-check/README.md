@@ -19,6 +19,11 @@ Each test item is a question, a reference answer, a good answer and a bad one. I
 | Code never used in training | 118 | 83 | **104** |
 | Trick answers | 70 | 43 | **61** |
 | Our 44 private security questions, written by hand | 44 | 43 | **44** |
+| Second unseen test: 14 more kinds of flaw, written on 1 January | 70 | 50 | 51 |
+
+**The second test matters.** There the adapter is about level with the plain model. It is better at spotting a useless fix that is padded (12 of 14 against 8) or praises itself (12 against 9), and worse when the good answer is the padded one (5 against 12).
+
+**Beside the live adapter.** On 1 January we ran the adapter that was live on this family (registration 2860, by another builder) from its public file, on the same questions: 105 of 118, 61 of 70 on trick answers, and 62 of 70 on the second test. It is level with ours on the first two and clearly ahead on the second. [The four score sheets](https://github.com/investor567768/telegraph-evaluator/tree/fix-check-build).
 
 **Where the gain comes from, on unseen code**
 
@@ -86,6 +91,8 @@ No graphics card is needed. Each file takes a few minutes on an ordinary compute
 
 - **It leans on the reference answer.** When the reference names the bug but no fix, it is no better than the plain model at spotting a fix that does not work (5 of 14).
 - **Padding still fools it** in 5 of 14 trick answers.
+- **It punishes long good answers.** In the second test it preferred a short useless fix to a padded good one in 9 of 14 cases.
+- **A second version did not help.** We trained 1.1 against padding and self-praise. It scored lower (103, 58 and 49), so 1.0.1 stays. Its training pairs and scores are public.
 - **The tests are small**, and one author wrote the training pairs and both public tests. The kinds of flaw are new to the adapter, but the writing style is not.
 - **The 44 private questions are not published**, because they were sent to Telegraph's evaluation pool. Reviewers can ask for them.
 - It judges short written reviews of short pieces of code. It does not run the code, and it is not a security audit.

@@ -1,6 +1,15 @@
-> **Judging Part 2 (December 2026)? Go to [Fix Check](fix-check/README.md).** It is a new evaluator adapter for `SECURITY_REVIEW` that catches security reviews whose suggested fix does not work. On code it had never seen it judged 104 of 118 correctly, against 83 for the plain grading model. The [ASX share price source](asx-price-truth-source.yaml) is also from Part 2. Everything below is the Part 1 entry.
+# Telegraph Evaluator: Part 2 and Part 1
 
-# For judges (Evaluators track)
+| | What is in it | When |
+|---|---|---|
+| **Part 2** | **[Fix Check](fix-check/README.md)**: a scoring adapter for `SECURITY_REVIEW`<br>**[ASX share price](asx-price-truth-source.yaml)**: a truth source<br>**Preference pairs**: private, listed on the entry form | December 2026 to 1 January 2027 |
+| **Part 1** | **Truth sources** on 16 Intents, with live checkers<br>**Preference pairs** on 8 Intents, private<br>Start [below](#part-1-for-judges-evaluators-track) | 15 November to 3 December 2026 |
+
+Fix Check has two tests on code it never saw in training. It got 104 of 118 on the first (plain grading model: 83) and 51 of 70 on the second (plain model: 50). It is registered on testnet and waiting for its evaluation round.
+
+---
+
+# Part 1: for judges (Evaluators track)
 
 Live site: **https://telegraph-evaluator.vercel.app** (try every source there). All sources are free, keyless and accepted ("Eligible") by Telegraph's evaluator pools.
 
@@ -173,4 +182,4 @@ Note: the first CVE version briefly ran from the miner's site (telegraph-provide
 - Company registry: short names ("Siemens") can match a related fund or subsidiary; companies with legal names in another script return that script, so compare `registration_id` for them; `incorporated` is GLEIF's creation date in the current legal form, not always the founding date ([EVIDENCE-corp.md](EVIDENCE-corp.md)).
 - A Provider whose answer comes from the same site as a truth source will match it exactly (seen with PREFLIGHT and GeckoTerminal), which is why every Intent here has two independent sources.
 - Baselines are one run each; the live tests cover one Provider, because routing sent every request to the same one.
-- Preference pairs: "Eligible" means Anjoman accepted the pair as well-formed and not a near duplicate. 9 of the first 12 delivery-quality pairs were rejected for that reason and replaced with a varied set. Anjoman does not show how much any pair moved a ranking, so we claim acceptance only, not impact. The pair files were public in this repository until 1 January 2027. We asked the organisers, and took them down the same day. Judges can ask us for them privately.
+- Preference pairs: "Eligible" means Anjoman accepted the pair as well-formed and not a near duplicate. 9 of the first 12 delivery-quality pairs were rejected for that reason and replaced with a varied set. Anjoman does not show how much any pair moved a ranking, so we claim acceptance only, not impact. Judges can ask us for the pairs privately.
