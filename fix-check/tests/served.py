@@ -11,7 +11,7 @@ from Crypto.Hash import keccak
 from tokenizers import Tokenizer
 
 a = argparse.ArgumentParser(); a.add_argument('--foundation', required=True); a.add_argument('--package', required=True)
-a.add_argument('--url', default='http://127.0.0.1:8080/'); a.add_argument('--pairs', type=int, default=15); a = a.parse_args()
+a.add_argument('--url', default='http://127.0.0.1:8080/'); a.add_argument('--pairs', type=int, default=15); a.add_argument('--file', default=str(Path(__file__).parent / 'unseen-code.jsonl')); a = a.parse_args()
 T = Tokenizer.from_file(a.foundation + '/tokenizer.json'); T.no_padding(); T.no_truncation()
 b = Path(a.package).read_bytes(); n = struct.unpack('<Q', b[:8])[0]; meta = json.loads(b[8:8 + n])['__metadata__']
 want = {'foundation_hash': meta['foundation_hash'], 'adapter_hash': keccak.new(digest_bits=256, data=b).hexdigest(), 'tokenizer_hash': meta['tokenizer_hash']}
@@ -19,7 +19,7 @@ want = {'foundation_hash': meta['foundation_hash'], 'adapter_hash': keccak.new(d
 def tokens(q, ref, ans):
     ids = T.encode(f'### Task:\n{q[:400]}\n\n### Reference:\n{ref[:700]}\n\n### Answer:\n{ans}').ids
     return ids if len(ids) <= 512 else ids[:511] + ids[-1:]
-rows = [json.loads(l) for l in open(Path(__file__).parent / 'unseen-code.jsonl', encoding='utf-8')]
+rows = [json.loads(l) for l in open(a.file, encoding='utf-8')]
 rows = rows[::max(1, len(rows) // a.pairs)][:a.pairs]  # spread over the file, so every kind of bad answer is met
 batch = [{'tokens': tokens(r['prompt'], r['truth'], r[k])} for r in rows for k in ('chosen', 'rejected')]
 def ask():

@@ -2,10 +2,12 @@
 
 | | What is in it | When |
 |---|---|---|
-| **Part 2** | **[Fix Check](fix-check/README.md)**: a scoring adapter for `SECURITY_REVIEW`<br>**[ASX share price](asx-price-truth-source.yaml)**: a truth source<br>**Preference pairs**: private, listed on the entry form | December 2026 to 1 January 2027 |
+| **Part 2** | **[Fix Check](fix-check/README.md)**: a scoring adapter for `SECURITY_REVIEW`<br>**[Clock Check](clock-check/README.md)**: a scoring adapter for `SLA_COMPLIANCE`<br>**[ASX share price](asx-price-truth-source.yaml)**: a truth source<br>**Preference pairs**: private, listed on the entry form | December 2026 to 1 January 2027 |
 | **Part 1** | **Truth sources** on 16 Intents, with live checkers<br>**Preference pairs** on 8 Intents, private<br>Start [below](#part-1-for-judges-evaluators-track) | 15 November to 3 December 2026 |
 
 Fix Check has two tests on code it never saw in training. It got 104 of 118 on the first (plain grading model: 83) and 51 of 70 on the second (plain model: 50). It is registered on testnet and waiting for its evaluation round.
+
+Clock Check catches answers about service promises that reach the right verdict with a slightly wrong figure: 70 of 70, where the plain grading model gets 60.
 
 ---
 

@@ -7,19 +7,22 @@ which JSON ignores. It never makes or changes a score.   python front.py 8081 ht
 import os, socket, sys, threading, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-UP, LIMIT = sys.argv[2], 1 << 20
+# Addresses that start with /sla go to the second scorer, everything else to the first.
+UPS, LIMIT = sys.argv[2:], 1 << 20
 class Front(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def reply(self, code, body):
         self.send_response(code); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+    def sla(self): return len(UPS) > 1 and self.path.startswith('/sla')
     def do_GET(self):  # healthy only when the scorer behind it is listening
+        UP = UPS[1 if self.sla() else 0]
         try: socket.create_connection((urllib.parse.urlsplit(UP).hostname, urllib.parse.urlsplit(UP).port), 3).close()
         except OSError: return self.reply(503, b'{"error":"the scorer is still starting"}')
-        self.reply(200, b'{"serving":"Fix Check, SECURITY_REVIEW","how":"POST {\\"batch\\":[{\\"tokens\\":[...]}]}"}')
+        self.reply(200, (b'{"serving":"Clock Check, SLA_COMPLIANCE",' if self.sla() else b'{"serving":"Fix Check, SECURITY_REVIEW",') + b'"how":"POST {\\"batch\\":[{\\"tokens\\":[...]}]}"}')
     def do_POST(self):
         n = int(self.headers.get('Content-Length') or 0)
         if not 0 < n <= LIMIT: self.close_connection = True; return self.reply(413 if n else 411, b'{"error":"send a JSON body of up to 1 MiB with its length"}')
-        body, out = self.rfile.read(n), {}
+        body, out, UP = self.rfile.read(n), {}, UPS[1 if self.sla() else 0]
         def work():
             try:
                 with urllib.request.urlopen(urllib.request.Request(UP, body, {'Content-Type': 'application/json'}), timeout=1750) as r: out.update(code=r.status, body=r.read())
