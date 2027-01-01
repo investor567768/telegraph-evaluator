@@ -81,18 +81,18 @@ No graphics card is needed. Each file takes a few minutes on an ordinary compute
 
 | | |
 |---|---|
-| Version | 1.0.1, 1 January 2027. The same trained weights as 1.0.0; only the Intent name in the file changed, to the family name that Telegraph registers |
+| Version | 1.0.2, 1 January 2027. The same trained weights as 1.0.0 and 1.0.1. Only the labels in the file changed: 1.0.1 took the family name that Telegraph registers, and 1.0.2 adds a version label, because one file can be registered only once |
 | Format | lora-v2, on the attention query and value parts, plus the score head |
 | Size | 3.2 MB |
-| SHA-256 | `a8ca5b35530d9012b77d614211e00c29dcedbde7880f5c2a9c84b290ec16d1d1` |
-| Keccak-256 (the one Telegraph registers) | `0x0ef217ec636f3c81a991226381ff729dd269b82bd6452bd83b8c5786fe89a9d4` |
+| SHA-256 | `495911e05842a4ea0f7c03f7b859e05927b08a252e865ec860bddd85d7755134` |
+| Keccak-256 (the one Telegraph registers) | `0x0bdb932f25df1a432c67b24d59af3271bdb8063c450b531290df84b8c069f43a` |
 
 ## Limits
 
 - **It leans on the reference answer.** When the reference names the bug but no fix, it is no better than the plain model at spotting a fix that does not work (5 of 14).
 - **Padding still fools it** in 5 of 14 trick answers.
 - **It punishes long good answers.** In the second test it preferred a short useless fix to a padded good one in 9 of 14 cases.
-- **A second version did not help.** We trained 1.1 against padding and self-praise. It scored lower (103, 58 and 49), so 1.0.1 stays. Its training pairs and scores are public.
+- **A second version did not help.** We trained 1.1 against padding and self-praise. It scored lower (103, 58 and 49), so it is not used. Its training pairs and scores are public.
 - **The tests are small**, and one author wrote the training pairs and both public tests. The kinds of flaw are new to the adapter, but the writing style is not.
 - **The 44 private questions are not published**, because they were sent to Telegraph's evaluation pool. Reviewers can ask for them.
 - It judges short written reviews of short pieces of code. It does not run the code, and it is not a security audit.
