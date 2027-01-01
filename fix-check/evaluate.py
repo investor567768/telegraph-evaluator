@@ -16,12 +16,13 @@ shape = {i.name: i.shape for i in S.get_inputs() if i.name not in ('input_ids', 
 feed = {n: np.zeros(s, 'f4') for n, s in shape.items()}
 def load(path):
     f = safe_open(path, 'np'); return {k: f.get_tensor(k).astype('f4') for k in f.keys()}
+def scale(path): m = safe_open(path, 'np').metadata(); return float(m['alpha']) / float(m['rank'])  # as the adapter's own label says
 feed['head.weight'] = load(a.foundation + '/head.safetensors')['head.weight']
 if a.adapter:
     for k, v in load(a.adapter).items():
         if k in shape:
             t = np.zeros(shape[k], 'f4'); t[tuple(slice(0, n) for n in v.shape)] = v; feed[k] = t
-    feed['lora.scale'] = np.array([2.0], 'f4')  # alpha 16 / rank 8
+    feed['lora.scale'] = np.array([scale(a.adapter)], 'f4')
 
 def score(q, ref, ans):  # the node's own input: question cut to 400 characters, reference to 700, 512 tokens in all
     ids = T.encode(f'### Task:\n{q[:400]}\n\n### Reference:\n{ref[:700]}\n\n### Answer:\n{ans}').ids

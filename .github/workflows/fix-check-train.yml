@@ -1,0 +1,67 @@
+name: Rebuild Fix Check from its training data
+# Trains the adapter again with Telegraph's own kit, then scores it beside the plain grading model, version 1.0.1 and the
+# adapter that was live on this family on 1 January 2027 (registration 2860, by another builder, scored from its public file).
+# The result goes to the branch fix-check-build. Nothing on main changes.
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['fix-check/training/**', 'fix-check/data/**', '.github/workflows/fix-check-train.yml'] }
+permissions: { contents: read }
+env:
+  KIT: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
+  LIVE: https://raw.githubusercontent.com/boowenchen/telegraph-s2p2/a618e701cc3494b1ca451eb74c1d1423ebfefd89/adapters/v14/wave_a/v14_SECURITY_REVIEW.safetensors
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Telegraph's kit and training base
+        run: |
+          git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
+          bash scripts/download-foundation.sh foundation --training-base 2>/dev/null
+          pip install -q --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3'
+          pip install -q transformers==4.56.0 peft==0.18.0 accelerate==1.12.0 'numpy>=1.26,<3' safetensors sentencepiece pyyaml
+      - name: Train
+        run: |
+          D=$PWD/fix-check; cd /tmp/kit
+          python float_runtime/train_adapter.py --intent SECURITY_REVIEW --data $D/data/train-1.1.jsonl --val-data $D/data/val.jsonl --config $D/training/settings.json --out /tmp/run --lora-rank 8 --lora-alpha 16 --seed 42
+          python tools/minicheck/export_adapter.py --peft /tmp/run/adapter --intent SECURITY_REVIEW --class judgment --manifest foundation/foundation.json --max-tokens 512 --out /tmp/SECURITY_REVIEW.safetensors
+          sha256sum /tmp/SECURITY_REVIEW.safetensors
+      - uses: actions/upload-artifact@v4
+        with: { name: adapter, path: /tmp/SECURITY_REVIEW.safetensors }
+  score:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { who: [plain, v1.0.1, v1.1, live-2860] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: adapter, path: /tmp/new }
+      - name: Score
+        working-directory: fix-check
+        run: |
+          set -o pipefail
+          git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && (cd /tmp/kit && git checkout -q $KIT && bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null)
+          pip install -q numpy onnxruntime 'tokenizers<1' safetensors
+          case ${{ matrix.who }} in
+            plain) A= ;;
+            v1.0.1) curl -fsSL -o /tmp/old.safetensors https://raw.githubusercontent.com/investor567768/telegraph-evaluator/f27710dc430156f0b5b35de1ece7147601e86f27/fix-check/adapter/SECURITY_REVIEW.safetensors; A="--adapter /tmp/old.safetensors" ;;
+            v1.1) A="--adapter /tmp/new/SECURITY_REVIEW.safetensors" ;;
+            *) curl -fsSL -o /tmp/live.safetensors $LIVE; A="--adapter /tmp/live.safetensors" ;;
+          esac
+          python evaluate.py --foundation /tmp/foundation $A tests/unseen-code.jsonl tests/trick-answers.jsonl tests/second-unseen.jsonl | tee /tmp/${{ matrix.who }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "score-${{ matrix.who }}", path: "/tmp/${{ matrix.who }}.txt" }
+  save:
+    needs: score
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/all, merge-multiple: true }
+      - run: |
+          git checkout -q --orphan fix-check-build && git rm -rfq . && cp /tmp/all/* . && git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Fix Check 1.1 candidate and its scores, from commit ${GITHUB_SHA::7}"
+          git push -qf origin fix-check-build
