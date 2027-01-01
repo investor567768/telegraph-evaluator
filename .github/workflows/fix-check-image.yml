@@ -14,7 +14,9 @@ jobs:
       - name: Start it
         run: |
           docker run -d --name fc -e PORT=8081 -p 8081:8081 --memory 3g fix-check
-          for i in $(seq 60); do curl -fsS -m 5 http://127.0.0.1:8081/ && break; sleep 3; done
+          for i in $(seq 60); do curl -fsS -m 5 http://127.0.0.1:8081/ && break; docker inspect -f '{{.State.Running}}' fc | grep -q true || break; sleep 3; done
+          docker logs fc 2>&1 | tail -20
+          curl -fsS -m 5 http://127.0.0.1:8081/
       - name: Ask it like a validator
         run: |
           docker cp fc:/foundation /tmp/foundation

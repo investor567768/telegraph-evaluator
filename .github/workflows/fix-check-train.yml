@@ -15,12 +15,14 @@ jobs:
     timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
       - name: Get Telegraph's kit and training base
         run: |
           git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
           bash scripts/download-foundation.sh foundation --training-base 2>/dev/null
-          pip install -q --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3'
-          pip install -q transformers==4.56.0 peft==0.18.0 accelerate==1.12.0 'numpy>=1.26,<3' safetensors sentencepiece pyyaml
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+          pip install -q transformers==5.27.1 peft==0.22.0 accelerate==1.16.0 numpy==2.5.3 safetensors==0.8.0 tokenizers==0.23.3 sentencepiece pyyaml  # the versions 1.0 was trained with
       - name: Train
         run: |
           D=$PWD/fix-check; cd /tmp/kit
