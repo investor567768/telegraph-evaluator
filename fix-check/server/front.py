@@ -4,7 +4,7 @@ Tunnels drop a connection that stays silent for about 100 seconds, and a full ba
 the request to adapterexec untouched and sends its reply untouched. While adapterexec is still working it sends blank spaces,
 which JSON ignores. It never makes or changes a score.   python front.py 8081 http://127.0.0.1:8080/
 """
-import sys, threading, urllib.error, urllib.request
+import os, socket, sys, threading, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 UP, LIMIT = sys.argv[2], 1 << 20
@@ -12,7 +12,9 @@ class Front(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def reply(self, code, body):
         self.send_response(code); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
-    def do_GET(self):
+    def do_GET(self):  # healthy only when the scorer behind it is listening
+        try: socket.create_connection((urllib.parse.urlsplit(UP).hostname, urllib.parse.urlsplit(UP).port), 3).close()
+        except OSError: return self.reply(503, b'{"error":"the scorer is still starting"}')
         self.reply(200, b'{"serving":"Fix Check, SECURITY_REVIEW","how":"POST {\\"batch\\":[{\\"tokens\\":[...]}]}"}')
     def do_POST(self):
         n = int(self.headers.get('Content-Length') or 0)
@@ -29,4 +31,4 @@ class Front(BaseHTTPRequestHandler):
         self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Transfer-Encoding', 'chunked'); self.end_headers()
         while t.is_alive(): chunk(b' '); t.join(15)
         chunk(out['body']); self.wfile.write(b'0\r\n\r\n')
-ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), Front).serve_forever()
+ThreadingHTTPServer((os.environ.get('HOST', '127.0.0.1'), int(sys.argv[1])), Front).serve_forever()

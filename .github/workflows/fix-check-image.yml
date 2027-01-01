@@ -1,0 +1,23 @@
+name: Does the Fix Check server work?
+# Builds the same image the permanent server runs, starts it, and sends it 30 answers the way a validator does.
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['railway.json', 'fix-check/server/**', 'fix-check/adapter/**', '.github/workflows/fix-check-image.yml'] }
+permissions: { contents: read }
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -q -f fix-check/server/Dockerfile -t fix-check .
+      - name: Start it
+        run: |
+          docker run -d --name fc -e PORT=8081 -p 8081:8081 --memory 3g fix-check
+          for i in $(seq 60); do curl -fsS -m 5 http://127.0.0.1:8081/ && break; sleep 3; done
+      - name: Ask it like a validator
+        run: |
+          docker cp fc:/foundation /tmp/foundation
+          pip install -q 'tokenizers<1' pycryptodome
+          python fix-check/tests/served.py --foundation /tmp/foundation --package fix-check/adapter/SECURITY_REVIEW.safetensors --url http://127.0.0.1:8081/runnable
+          docker stats --no-stream fc
