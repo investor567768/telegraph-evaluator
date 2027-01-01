@@ -23,7 +23,7 @@ rows = [json.loads(l) for l in open(Path(__file__).parent / 'unseen-code.jsonl',
 rows = rows[::max(1, len(rows) // a.pairs)][:a.pairs]  # spread over the file, so every kind of bad answer is met
 batch = [{'tokens': tokens(r['prompt'], r['truth'], r[k])} for r in rows for k in ('chosen', 'rejected')]
 def ask():
-    t = time.time(); req = urllib.request.Request(a.url, json.dumps({'batch': batch, **want}).encode(), {'content-type': 'application/json'})
+    t = time.time(); req = urllib.request.Request(a.url, json.dumps({'batch': batch, **want}).encode(), {'content-type': 'application/json', 'user-agent': 'fix-check-test'})
     with urllib.request.urlopen(req, timeout=1700) as r: return json.load(r), time.time() - t
 one, t1 = ask(); two, t2 = ask()
 bits = [x.get('score') for x in one['results']]; assert None not in bits, one['results']
