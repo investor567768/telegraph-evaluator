@@ -1,0 +1,51 @@
+name: Temporary server for Telegraph's check of Fix Check
+# A validator scores a new adapter on its author's server once, while the registration is pending.
+# This serves it for that check, for at most 5 h 40 min, and then stops. The address is in the log.
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['fix-check/server/**', '.github/workflows/fix-check-server.yml'] }
+permissions: { contents: read }
+concurrency: { group: fix-check-server, cancel-in-progress: false }
+env:
+  KIT: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
+  FOUNDATION_MODEL_PATH: /tmp/foundation/foundation.json
+  FOUNDATION_MODEL_HASH: ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726
+  FOUNDATION_MODEL_VERSION: minicheck-deberta-v3-large
+  FOUNDATION_ENGINE_WASM_PATH: /tmp/foundation/foundation_engine.wasm
+  FOUNDATION_ENGINE_WASM_HASH: 95436331aebd81ba5db9c21aa77fdf338cafbe270d574dd1299ab98a82f369bf
+jobs:
+  serve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.25.7', cache: false }
+      - name: Get Telegraph's server and grading model
+        run: |
+          git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
+          bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null
+          go build -o /tmp/adapterexec ./cmd/adapterexec
+          pip install -q 'tokenizers<1' pycryptodome
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 && chmod +x /tmp/cloudflared
+      - name: Serve it
+        run: |
+          nohup /tmp/adapterexec --package fix-check/adapter/SECURITY_REVIEW.safetensors --listen 127.0.0.1:8080 > /tmp/server.log 2>&1 &
+          nohup python fix-check/server/front.py 8081 http://127.0.0.1:8080/ > /tmp/front.log 2>&1 &
+          nohup /tmp/cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8081 > /tmp/tunnel.log 2>&1 &
+          for i in $(seq 100); do grep -q listening /tmp/server.log && grep -qo 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log && break; sleep 3; done
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1); echo "URL=$URL" >> $GITHUB_ENV
+          [ -n "$URL" ] || { tail -20 /tmp/tunnel.log /tmp/server.log; exit 1; }
+          echo "ADDRESS: $URL/runnable"
+      - name: Ask it over the public address, like a validator
+        run: |
+          for i in $(seq 40); do curl -fsS -m 10 $URL > /dev/null 2>&1 && break; sleep 5; done
+          python fix-check/tests/served.py --foundation /tmp/foundation --package fix-check/adapter/SECURITY_REVIEW.safetensors --url $URL/runnable
+      - name: Stay up, and say when it is asked
+        run: |
+          END=$((SECONDS + 19200)); SEEN=$(grep -c 'batch of' /tmp/server.log || true)
+          while [ $SECONDS -lt $END ]; do
+            sleep 120; N=$(grep -c 'batch of' /tmp/server.log || true)
+            curl -fsS -m 20 $URL > /dev/null 2>&1 && S=up || S='NOT ANSWERING'
+            if [ "$N" != "$SEEN" ] || [ "$S" != up ]; then echo "$(date -u +%H:%M) $S, batches answered: $N"; grep 'batch of' /tmp/server.log | tail -1; SEEN=$N; fi
+          done

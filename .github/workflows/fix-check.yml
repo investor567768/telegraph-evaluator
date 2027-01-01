@@ -19,6 +19,8 @@ jobs:
         run: |
           git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
           bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null
+          # The kit's offline list still calls SECURITY_REVIEW hybrid. The network's own list says judgment, which decides.
+          sed -i '/^\t"SECURITY_REVIEW": *{},/d' pkg/scoring/catalog/compiled_class.go
           go build -o /tmp/adapterbuild ./cmd/adapterbuild && go build -o /tmp/adapterexec ./cmd/adapterexec
           pip install -q 'tokenizers<1' pycryptodome
       - name: Telegraph's package check, with a real score
