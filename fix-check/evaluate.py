@@ -1,6 +1,6 @@
 """Score answer pairs with the Telegraph foundation, with or without this adapter, and count correct orderings.
 
-  python evaluate.py --foundation foundation --adapter adapter/SECURITY_REVIEW_GENERAL.safetensors tests/unseen-code.jsonl tests/trick-answers.jsonl
+  python evaluate.py --foundation foundation --adapter adapter/SECURITY_REVIEW.safetensors tests/unseen-code.jsonl tests/trick-answers.jsonl
 
 `foundation` is the folder made by scripts/download-foundation.sh in telegraphprotocol/telegraph-wasm-baseline.
 Leave --adapter out to get the baseline. Needs: numpy onnxruntime tokenizers safetensors.

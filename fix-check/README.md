@@ -2,7 +2,7 @@
 
 **New in Part 2.** Everything in this folder was made in Part 2 of the hackathon. The rest of the repo is Part 1 work, except the [ASX share price source](../asx-price-truth-source.yaml), which is also from Part 2.
 
-An evaluator adapter for Telegraph, on the Intent `SECURITY_REVIEW_GENERAL`. Made by Chrysolite, Lagos, for Telegraph Hackathon Season II, Part 2 (Evaluator Adapters track).
+An evaluator adapter for Telegraph, on the Intent family `SECURITY_REVIEW`, which covers `SECURITY_REVIEW_GENERAL`. Made by Chrysolite, Lagos, for Telegraph Hackathon Season II, Part 2 (Evaluator Adapters track).
 
 ## The problem
 
@@ -57,8 +57,10 @@ telegraph-wasm-baseline/scripts/download-foundation.sh foundation
 python evaluate.py --foundation foundation tests/unseen-code.jsonl tests/trick-answers.jsonl
 
 # with it
-python evaluate.py --foundation foundation --adapter adapter/SECURITY_REVIEW_GENERAL.safetensors tests/unseen-code.jsonl tests/trick-answers.jsonl
+python evaluate.py --foundation foundation --adapter adapter/SECURITY_REVIEW.safetensors tests/unseen-code.jsonl tests/trick-answers.jsonl
 ```
+
+**Or read a run.** [This check](https://github.com/investor567768/telegraph-evaluator/actions/workflows/fix-check.yml) repeats the two public tests on GitHub's servers. It also loads the adapter in Telegraph's own tools, serves it with Telegraph's own server, and sends it 30 answers the way a validator does.
 
 No graphics card is needed. Each file takes a few minutes on an ordinary computer.
 
@@ -74,10 +76,11 @@ No graphics card is needed. Each file takes a few minutes on an ordinary compute
 
 | | |
 |---|---|
-| Version | 1.0.0, 31 December 2026 |
+| Version | 1.0.1, 1 January 2027. The same trained weights as 1.0.0; only the Intent name in the file changed, to the family name that Telegraph registers |
 | Format | lora-v2, on the attention query and value parts, plus the score head |
 | Size | 3.2 MB |
-| SHA-256 | `7c54fd81e89084892754d0f19091ba047088734278252e5c15e62423ce669933` |
+| SHA-256 | `a8ca5b35530d9012b77d614211e00c29dcedbde7880f5c2a9c84b290ec16d1d1` |
+| Keccak-256 (the one Telegraph registers) | `0x0ef217ec636f3c81a991226381ff729dd269b82bd6452bd83b8c5786fe89a9d4` |
 
 ## Limits
 

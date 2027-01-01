@@ -1,0 +1,53 @@
+name: Does Fix Check work in Telegraph's own tools?
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['fix-check/**', '.github/workflows/fix-check.yml'] }
+permissions: { contents: read }
+env:
+  KIT: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
+  ENGINE: 95436331aebd81ba5db9c21aa77fdf338cafbe270d574dd1299ab98a82f369bf
+  FOUNDATION: ec915083f2861de46875bfafee1a9c93070d81d71a91cb22689a4adb4705b726
+jobs:
+  compatible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.25.7', cache: false }
+      - name: Get Telegraph's kit and grading model
+        run: |
+          git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
+          bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null
+          go build -o /tmp/adapterbuild ./cmd/adapterbuild && go build -o /tmp/adapterexec ./cmd/adapterexec
+          pip install -q tokenizers pycryptodome
+      - name: Telegraph's package check, with a real score
+        run: |
+          set -o pipefail
+          /tmp/adapterbuild lora --intent SECURITY_REVIEW --package fix-check/adapter/SECURITY_REVIEW.safetensors --foundation /tmp/foundation/foundation.json --score --engine /tmp/foundation/foundation_engine.wasm --engine-hash $ENGINE
+      - name: Serve it with Telegraph's server and ask it like a validator
+        env:
+          FOUNDATION_MODEL_PATH: /tmp/foundation/foundation.json
+          FOUNDATION_MODEL_VERSION: minicheck-deberta-v3-large
+          FOUNDATION_ENGINE_WASM_PATH: /tmp/foundation/foundation_engine.wasm
+        run: |
+          export FOUNDATION_MODEL_HASH=$FOUNDATION FOUNDATION_ENGINE_WASM_HASH=$ENGINE
+          /tmp/adapterexec --package fix-check/adapter/SECURITY_REVIEW.safetensors --listen 127.0.0.1:8080 > /tmp/server.log 2>&1 &
+          for i in $(seq 120); do grep -q listening /tmp/server.log && break; sleep 3; done; head -5 /tmp/server.log
+          python fix-check/tests/served.py --foundation /tmp/foundation --package fix-check/adapter/SECURITY_REVIEW.safetensors
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Telegraph's grading model
+        run: |
+          git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
+          bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null
+          pip install -q numpy onnxruntime tokenizers safetensors
+      - name: The plain grading model
+        working-directory: fix-check
+        run: python evaluate.py --foundation /tmp/foundation tests/unseen-code.jsonl tests/trick-answers.jsonl
+      - name: With Fix Check
+        working-directory: fix-check
+        run: python evaluate.py --foundation /tmp/foundation --adapter adapter/SECURITY_REVIEW.safetensors tests/unseen-code.jsonl tests/trick-answers.jsonl
