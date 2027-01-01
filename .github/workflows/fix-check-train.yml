@@ -48,7 +48,7 @@ jobs:
           pip install -q numpy onnxruntime 'tokenizers<1' safetensors
           case ${{ matrix.who }} in
             plain) A= ;;
-            v1.0.1) curl -fsSL -o /tmp/old.safetensors https://raw.githubusercontent.com/investor567768/telegraph-evaluator/f27710dc430156f0b5b35de1ece7147601e86f27/fix-check/adapter/SECURITY_REVIEW.safetensors; A="--adapter /tmp/old.safetensors" ;;
+            v1.0.1) curl -fsSL -o /tmp/old.safetensors https://raw.githubusercontent.com/investor567768/telegraph-evaluator/ac905a20607e480dce6151b9f072354944e0f414/fix-check/adapter/SECURITY_REVIEW.safetensors; A="--adapter /tmp/old.safetensors" ;;
             v1.1) A="--adapter /tmp/new/SECURITY_REVIEW.safetensors" ;;
             *) curl -fsSL -o /tmp/live.safetensors $LIVE; A="--adapter /tmp/live.safetensors" ;;
           esac
