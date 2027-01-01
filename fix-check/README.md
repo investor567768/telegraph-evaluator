@@ -45,7 +45,7 @@ Each test item is a question, a reference answer, a good answer and a bad one. I
 
 ## Repeat it
 
-You need Python with `numpy onnxruntime tokenizers safetensors`, and the grading model from Telegraph's own kit.
+You need Python with `numpy onnxruntime "tokenizers<1" safetensors`, and the grading model from Telegraph's own kit.
 
 ```bash
 git clone https://github.com/investor567768/telegraph-evaluator

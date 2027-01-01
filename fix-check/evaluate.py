@@ -3,7 +3,7 @@
   python evaluate.py --foundation foundation --adapter adapter/SECURITY_REVIEW.safetensors tests/unseen-code.jsonl tests/trick-answers.jsonl
 
 `foundation` is the folder made by scripts/download-foundation.sh in telegraphprotocol/telegraph-wasm-baseline.
-Leave --adapter out to get the baseline. Needs: numpy onnxruntime tokenizers safetensors.
+Leave --adapter out to get the baseline. Needs: numpy onnxruntime "tokenizers<1" safetensors (1.0 renamed what this uses).
 """
 import argparse, collections, json
 import numpy as np, onnxruntime as ort

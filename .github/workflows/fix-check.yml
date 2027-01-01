@@ -20,7 +20,7 @@ jobs:
           git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
           bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null
           go build -o /tmp/adapterbuild ./cmd/adapterbuild && go build -o /tmp/adapterexec ./cmd/adapterexec
-          pip install -q tokenizers pycryptodome
+          pip install -q 'tokenizers<1' pycryptodome
       - name: Telegraph's package check, with a real score
         run: |
           set -o pipefail
@@ -44,7 +44,7 @@ jobs:
         run: |
           git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline /tmp/kit && cd /tmp/kit && git checkout -q $KIT
           bash scripts/download-foundation.sh /tmp/foundation 2>/dev/null
-          pip install -q numpy onnxruntime tokenizers safetensors
+          pip install -q numpy onnxruntime 'tokenizers<1' safetensors
       - name: The plain grading model
         working-directory: fix-check
         run: python evaluate.py --foundation /tmp/foundation tests/unseen-code.jsonl tests/trick-answers.jsonl
