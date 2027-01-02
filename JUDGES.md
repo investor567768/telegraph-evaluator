@@ -1,4 +1,82 @@
-# Five-minute judges' guide
+# Judges' guide: Part 2 and Part 1
+
+Telegraph Hackathon Season II. Everything here runs on Telegraph's testnet.
+
+- **[Part 2](#part-2-adapters-and-evaluation-material)**: two scoring adapters and 136 evaluation items.
+- **[Part 1](#part-1-five-minute-guide)**: truth sources on 16 Intents.
+
+# Part 2: adapters and evaluation material
+
+## The two adapters
+
+An adapter helps Telegraph tell a good answer from a bad one.
+
+| Adapter | Scores answers about | Registration | Details |
+|---|---|---|---|
+| **Fix Check** 1.0.2 | Security reviews: is the flaw real, and does the fix work? `SECURITY_REVIEW` | #3544, waiting to be evaluated | [fix-check](fix-check/README.md) |
+| **Clock Check** 1.0.0 | Service promises: was the promised level met, and are the numbers right? `SLA_COMPLIANCE` | #3545, waiting to be evaluated | [clock-check](clock-check/README.md) |
+
+**Results on questions they never saw in training**
+
+| Test | Plain grading model | Ours |
+|---|---|---|
+| Fix Check, first test | 83 of 118 | **104 of 118** |
+| Fix Check, second test | 50 of 70 | 51 of 70 |
+| Clock Check, right verdict with a slightly wrong figure | 60 of 70 | **70 of 70** |
+| Clock Check, seen kinds | 86 of 90 | 89 of 90 |
+| Clock Check, new kinds | 90 of 90 | 90 of 90 |
+
+**Where they are weak.** Fix Check barely beats the plain model on the second test, and the adapter that was live on 1 January (#2860, by another builder) did better there, with 62 of 70. Clock Check learned from template questions only. The full limits are on each page.
+
+## Check them yourself
+
+1. **See that the server is up:** open [Fix Check](https://telegraph-evaluator-production.up.railway.app/) or [Clock Check](https://telegraph-evaluator-production.up.railway.app/sla).
+2. **See the automatic tests:** open [Actions](https://github.com/investor567768/telegraph-evaluator/actions).
+3. **Run the scores again:** the commands are under [Repeat it](clock-check/README.md#repeat-it). Every public test question is in the repository.
+
+## The evaluation material
+
+135 questions, each with a good and a bad answer, and one truth source: 136 items. Anjoman listed all of them as Admitted or Eligible when they were submitted on 1 January 2027.
+
+| Intent | Items |
+|---|---|
+| `SLA_COMPLIANCE_GENERAL` | 37 |
+| `TELEGRAPH_KNOWLEDGE_GENERAL` | 24 |
+| `INVOICE_LEDGER_RECONCILE_GENERAL` | 15 |
+| `RETURN_POLICY_VERIFY_GENERAL` | 15 |
+| `CONTRACT_OBLIGATION_AUDIT_GENERAL` | 12 |
+| `CUSTOMER_TICKET_RESOLUTION_GENERAL` | 12 |
+| `SECURITY_REVIEW_GENERAL` | 12 |
+| `CODE_PATCH_VERIFY_GENERAL` | 8 |
+| `STOCK_PRICE_ASX_EQUITY` | 1, the truth source |
+
+The questions are **private**, as Telegraph asks. Judges can see them through the entry form or ask for them. None was used to train either adapter, and none is on a topic that our own miners answer.
+
+## Telegraph's MCP server
+
+On 1 January 2027 we paid for three requests on the adapters' topics. The [notebook](mcp/ask-for-evaluators.ipynb) repeats them.
+
+| Question | Miner | Receipt |
+|---|---|---|
+| Are the packages behind Fix Check safe to release? | #7775 | `0x236782f7675aac80f60ebc3c86a54a2b92b876cbc6e6381f8defd6df0d6bc573` |
+| Is our own evaluator site missing any protection? | #7775 | `0x819e4f06e198b1f6c13e496783003c04766e05c4a137a7f5d29c6ecf963499b3` |
+| Did this service keep its uptime promise? | #7115 | `0xe78861da5b7fd18f2f26093bb7bdbca7dcc5068e0b2b0159f3c2d0a65fcafff8` |
+
+A fourth, where Telegraph picks the miner, failed and cost nothing.
+
+## Where to look for each criterion
+
+| Criterion | Points | Where |
+|---|---|---|
+| Valid measurements, quality discrimination and baseline evidence | 40 | The results above, and each adapter's page |
+| Integrity and resistance to manipulation | 20 | [Trick answers](fix-check/tests/trick-answers.jsonl), [small slips](clock-check/tests/small-slips.jsonl), private questions |
+| Repeatability and protocol compatibility | 15 | [Actions](https://github.com/investor567768/telegraph-evaluator/actions), Telegraph's own training kit, file hashes on each page |
+| Useful coverage and demonstrated improvement | 20 | Two adapters, and material on nine Intents |
+| Documentation and integration | 5 | This guide and the two adapter pages |
+
+---
+
+# Part 1: five-minute guide
 
 Track: Evaluators. Network: Telegraph testnet. Everything below can be checked without a wallet or any sign-up, except step 2, which needs a free Anjoman sign-in.
 

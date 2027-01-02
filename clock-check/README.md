@@ -24,6 +24,17 @@ The plain model already handles wrong verdicts well. Clock Check adds the small 
 
 `data/make_pairs.py` makes every pair, and code works out every verdict and number. Right and wrong answers use the same sentences, so the writing style gives nothing away: the check in Telegraph's kit that guesses from words alone scores 57%, where 50% is chance. None of the evaluation questions uploaded to Anjoman is in this folder or in the training data.
 
+## Version
+
+| | |
+|---|---|
+| Registration | #3545 on Telegraph's testnet, registered 1 January 2027. It is waiting to be evaluated |
+| Version | 1.0.0, 1 January 2027 |
+| Format | lora-v2, rank 8 |
+| Size | 3.2 MB |
+| SHA-256 | `0f64f772919980517f274d471005548ccc224146f9f7288a4ca67a7ed9da2a7a` |
+| Keccak-256 (the one Telegraph registers) | `0x59f41765b46ba68fb962ca00dc4e44ad5a950217f8b9c1a8c426a9ff295fc87e` |
+
 ## Limits
 
 - All training questions come from templates. Real contracts are worded in more ways.
@@ -38,3 +49,5 @@ python fix-check/evaluate.py --foundation foundation --adapter clock-check/adapt
 ```
 
 `foundation` is the folder made by `scripts/download-foundation.sh` in telegraphprotocol/telegraph-wasm-baseline. The first line is the plain grading model. Trained with that kit on `data/train.jsonl`, settings in `training/settings.json`, rank 8, seed 42.
+
+MIT licence, for this folder: [LICENSE](LICENSE).
